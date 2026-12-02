@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#061021">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Jet Ski Miami 7 · Ride Map</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{--bg:#061021;--card:#0d1b31;--line:#1f3350;--txt:#e6eef7;--mut:#9fb0c3;--amber:#fbbf24;
+ --c35:#22c55e;--c30:#84cc16;--slow:#facc15;--idle:#f97316;--stop:#ef4444;--none:#64748b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.35 Inter,system-ui,-apple-system,Arial,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;display:flex;gap:8px;align-items:center;z-index:5;
+ background:linear-gradient(#061021ee,#06102100)}
+.brand{font-weight:800;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand small{color:var(--amber);font-weight:700}
+.chip{background:#0d1b31e6;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:7px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.chip.on{background:var(--amber);color:#061021;border-color:var(--amber)}
+.card{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:5;background:#0b1627f2;border:1px solid var(--line);border-radius:18px;padding:12px 14px;
+ box-shadow:0 8px 30px #0008;max-width:560px;margin:0 auto}
+.now{display:flex;align-items:center;gap:12px}
+.badge{min-width:88px;height:88px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#061021;text-align:center;line-height:1}
+.badge b{font-size:30px}.badge span{font-size:12px;font-weight:800;margin-top:4px;letter-spacing:.3px}
+.rule h2{margin:0 0 3px;font-size:19px;line-height:1.2}.rule p{margin:0;color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row .chip{flex:1;text-align:center;min-width:0}
+.speed{margin-left:auto;text-align:right}.speed b{font-size:30px;display:block;line-height:1}.speed span{font-size:12px;color:var(--mut)}
+.ahead{margin-top:8px;padding:8px 10px;border-radius:10px;background:#3a2a06;border:1px solid var(--amber);font-size:14px;display:none}
+.ahead.show{display:block}
+.legend{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:4;background:#0b1627e6;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;display:none}
+.legend.show{display:block}.legend div{display:flex;align-items:center;gap:7px;margin:3px 0}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.sheet{position:fixed;inset:0;z-index:10;background:#000a;display:none;align-items:flex-end}.sheet.show{display:flex}
+.sheet .in{background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:85vh;overflow:auto;width:100%;max-width:640px;margin:0 auto}
+.sheet h3{margin:0 0 8px}.sheet p,.sheet li{color:#c9d8e8;font-size:15px}.btn{display:block;width:100%;text-align:center;background:var(--amber);color:#061021;font-weight:800;border:0;border-radius:12px;padding:13px;font-size:16px;margin-top:10px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 60px);z-index:9;background:#111c;border:1px solid var(--line);padding:8px 12px;border-radius:10px;font-size:14px;display:none}
+.maplibregl-ctrl-attrib{font-size:10px}
+</style>
+</head><body>
+<div id="map"></div>
+<div class="top">
+ <div class="brand">Jet Ski Miami 7 <small>Ride Map β</small></div>
+ <button class="chip" id="b-lang">EN</button>
+ <button class="chip" id="b-leg">?</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="toast" id="toast"></div>
+<div class="card" id="card">
+ <div class="now">
+  <div class="badge" id="badge"><b>—</b><span></span></div>
+  <div class="rule"><h2 id="r-title"></h2><p id="r-sub"></p></div>
+  <div class="speed"><b id="spd">—</b><span>mph</span></div>
+ </div>
+ <div class="ahead" id="ahead"></div>
+ <div class="row">
+  <button class="chip on" id="b-ride"></button>
+  <button class="chip" id="b-voice"></button>
+  <a class="chip" id="b-call" href="tel:+17868631721"></a>
+ </div>
+</div>
+<div class="sheet show" id="intro"><div class="in">
+ <h3 id="i-h"></h3><p id="i-p1"></p><p id="i-p2"></p><p id="i-p3" style="font-size:13px;color:#9fb0c3"></p>
+ <button class="btn" id="i-ok"></button><button class="btn ghost" id="i-browse"></button>
+</div></div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+(function(){
+var L={
+ en:{lang:'EN',ride:'▶ Start ride',stop:'■ Stop ride',voiceOn:'🔊 Voice on',voiceOff:'🔇 Voice off',call:'📞 Base',
+  rules:{'35mph':['35 mph','Max 35 mph','Manatee zone · speed limit'],'30mph':['30 mph','Max 30 mph','Manatee zone · speed limit'],
+   slow:['SLOW','Slow speed · minimum wake','Fully off plane, settled in the water, small wake'],idle:['IDLE','Idle speed · no wake','Slowest speed that still lets you steer'],
+   no_entry:['NO','No entry','Do not enter this area'],motorboats_prohibited:['NO','Motorboats prohibited','Jet skis not allowed here'],none:['—','No posted zone','Safe speed. Watch for signs, swimmers and boats']},
+  season:'Manatee season (Nov 15 – Apr 30): some zones are SLOW now',ahead:'Ahead in ~{d} m: {r}',enter:'Entering {r}',leave:'Leaving zone',fast:'Too fast for this zone',
+  locating:'Finding your position…',noGps:'Location is off — the map still works: tap any spot to see its rule',tap:'Tap the map to see the rule for any spot',
+  ih:'Know the speed zones before you ride',ip1:'Your position and the rule where you are: idle, slow, 30/35 mph or no entry. Manatee-season rules switch automatically.',
+  ip2:'Start a ride to get voice alerts before each zone. Keep this screen on (iPhone stops location when the screen locks). Earbuds help — a jet ski is loud.',
+  ip3:'Zones: Florida FWC data, simplified. Not for navigation; posted signs and the law always win. Local city rules may be missing.',iok:'Allow location & start',ibrowse:'Just look at the map',
+  base:'Jet Ski Miami 7 · Bill Bird Marina',legend:'Legend',planing:'You seem to be planing — slow down'},
+ ru:{lang:'RU',ride:'▶ Старт',stop:'■ Стоп',voiceOn:'🔊 Голос вкл',voiceOff:'🔇 Голос выкл',call:'📞 База',
+  rules:{'35mph':['35 mph','До 35 mph','Зона ламантинов · лимит скорости'],'30mph':['30 mph','До 30 mph','Зона ламантинов · лимит скорости'],
+   slow:['SLOW','Медленно · минимальная волна','Не глиссировать, корпус сидит в воде, волна маленькая'],idle:['IDLE','Холостой ход · без волны','Минимальная скорость, при которой ещё рулишь'],
+   no_entry:['НЕТ','Въезд запрещён','В эту зону заезжать нельзя'],motorboats_prohibited:['НЕТ','Моторным судам нельзя','Гидроциклам сюда нельзя'],none:['—','Зоны нет','Безопасная скорость. Смотрите на знаки, пловцов и лодки']},
+  season:'Сезон ламантинов (15.11 – 30.04): часть зон сейчас SLOW',ahead:'Через ~{d} м: {r}',enter:'Въезд: {r}',leave:'Выезд из зоны',fast:'Слишком быстро для этой зоны',
+  locating:'Определяем место…',noGps:'Геолокация выключена — карта работает: нажмите на любое место, чтобы увидеть правило',tap:'Нажмите на карту, чтобы увидеть правило в любой точке',
+  ih:'Знайте скоростные зоны до выезда',ip1:'Где вы и какое правило здесь: idle, slow, 30/35 mph или запрет. Сезонные правила ламантинов переключаются сами.',
+  ip2:'Нажмите «Старт» — голос предупредит перед каждой зоной. Держите экран включённым (на iPhone геолокация останавливается при блокировке). Лучше в наушниках — гидроцикл громкий.',
+  ip3:'Зоны: данные FWC Флориды, упрощённые. Не для навигации: знаки на воде и закон важнее. Городские правила могут отсутствовать.',iok:'Разрешить геолокацию и начать',ibrowse:'Просто посмотреть карту',
+  base:'Jet Ski Miami 7 · Bill Bird Marina',legend:'Легенда',planing:'Похоже, вы глиссируете — сбавьте'},
+ es:{lang:'ES',ride:'▶ Iniciar',stop:'■ Detener',voiceOn:'🔊 Voz sí',voiceOff:'🔇 Voz no',call:'📞 Base',
+  rules:{'35mph':['35 mph','Máx. 35 mph','Zona de manatíes · límite'],'30mph':['30 mph','Máx. 30 mph','Zona de manatíes · límite'],
+   slow:['SLOW','Velocidad lenta · mínima ola','Sin planear, asentado en el agua, ola pequeña'],idle:['IDLE','Velocidad mínima · sin ola','La velocidad más baja que aún permite maniobrar'],
+   no_entry:['NO','Prohibido entrar','No entre en esta zona'],motorboats_prohibited:['NO','Prohibido motores','Motos acuáticas no permitidas'],none:['—','Sin zona','Velocidad segura. Atención a señales, bañistas y botes']},
+  season:'Temporada de manatíes (15 nov – 30 abr): algunas zonas son SLOW ahora',ahead:'En ~{d} m: {r}',enter:'Entrando: {r}',leave:'Saliendo de la zona',fast:'Demasiado rápido para esta zona',
+  locating:'Buscando su posición…',noGps:'Ubicación apagada — toque el mapa para ver la regla de cualquier punto',tap:'Toque el mapa para ver la regla de cualquier punto',
+  ih:'Conozca las zonas de velocidad antes de salir',ip1:'Su posición y la regla donde está: idle, slow, 30/35 mph o prohibido. Las reglas de temporada de manatíes cambian solas.',
+  ip2:'Inicie el paseo para recibir avisos de voz antes de cada zona. Mantenga la pantalla encendida (el iPhone detiene la ubicación al bloquearse). Mejor con audífonos.',
+  ip3:'Zonas: datos de la FWC de Florida, simplificados. No apto para navegación; las señales y la ley prevalecen. Pueden faltar reglas locales.',iok:'Permitir ubicación y empezar',ibrowse:'Solo ver el mapa',
+  base:'Jet Ski Miami 7 · Bill Bird Marina',legend:'Leyenda',planing:'Parece que va planeando — reduzca'}};
+var COL={'35mph':'#22c55e','30mph':'#84cc16',slow:'#facc15',idle:'#f97316',no_entry:'#ef4444',motorboats_prohibited:'#ef4444',none:'#64748b'};
+var RANK={no_entry:6,motorboats_prohibited:5,idle:4,slow:3,'30mph':2,'35mph':1,none:0};
+var LIMIT={'35mph':35,'30mph':30};
+var BASE=[-80.1244,25.9066];
+var lang=(localStorage.getItem('rm_lang')||(navigator.language||'en').slice(0,2));if(!L[lang])lang='en';
+var T=L[lang],Z=[],ride=false,voice=true,watch=null,lastRule=null,pend=null,pendN=0,lastAhead='',lastSpeak=0,wake=null;
+function $(i){return document.getElementById(i)}
+function today(){var d=new Date();var p=function(n){return(n<10?'0':'')+n};return p(d.getMonth()+1)+'-'+p(d.getDate())}
+function inRange(md,f,t){return f<=t?(md>=f&&md<=t):(md>=f||md<=t)}
+function ruleOf(z,md){for(var i=0;i<z.seasons.length;i++){var s=z.seasons[i];if(inRange(md,s.from,s.to))return s.rule}return z.seasons[0].rule}
+function seasonal(z){return z.seasons.some(function(s){return s.from!=='01-01'||s.to!=='12-31'})}
+// point in polygon (ray casting) for Polygon / MultiPolygon
+function inRing(x,y,r){var c=false;for(var i=0,j=r.length-1;i<r.length;j=i++){var xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];
+ if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function inPoly(x,y,p){if(!inRing(x,y,p[0]))return false;for(var k=1;k<p.length;k++)if(inRing(x,y,p[k]))return false;return true}
+function inGeom(x,y,g){if(g.type==='Polygon')return inPoly(x,y,g.coordinates);if(g.type==='MultiPolygon')return g.coordinates.some(function(p){return inPoly(x,y,p)});return false}
+function bboxOf(g){var b=[180,90,-180,-90];(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(function(p){p[0].forEach(function(c){b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1])})});return b}
+function ruleAt(lng,lat){var md=today(),best='none',zone=null;Z.forEach(function(z){var b=z.bb;if(lng<b[0]||lng>b[2]||lat<b[1]||lat>b[3])return;
+ if(inGeom(lng,lat,z.geometry)){var r=ruleOf(z,md);if(RANK[r]>RANK[best]){best=r;zone=z}}});return{rule:best,zone:zone}}
+function offset(lng,lat,brg,m){var R=6371000,d=m/R,b=brg*Math.PI/180,la=lat*Math.PI/180,lo=lng*Math.PI/180;
+ var la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b));var lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));
+ return[lo2*180/Math.PI,la2*180/Math.PI]}
+function say(t){if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang={en:'en-US',ru:'ru-RU',es:'es-US'}[lang];u.rate=1.05;speechSynthesis.speak(u)}catch(e){}
+ if(navigator.vibrate)navigator.vibrate([250,120,250])}
+function toast(t,ms){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},ms||3500)}
+function show(rule,zone,spd){var r=T.rules[rule],b=$('badge');b.style.background=COL[rule];b.style.color=rule==='none'?'#fff':'#061021';
+ b.innerHTML='<b>'+r[0]+'</b><span>'+(rule==='35mph'||rule==='30mph'?'MAX':'')+'</span>';$('r-title').textContent=r[1];
+ var sub=r[2];if(zone&&seasonal(zone))sub+=' · '+T.season;if(zone&&zone.label)sub+=' · '+zone.label.slice(0,60);$('r-sub').textContent=sub;
+ var over=(LIMIT[rule]&&spd>LIMIT[rule]+1)||((rule==='slow'||rule==='idle')&&spd>12);$('spd').style.color=over?'#ef4444':'';
+ if(over&&ride&&Date.now()-lastSpeak>15000){lastSpeak=Date.now();say(rule==='slow'||rule==='idle'?T.planing:T.fast)}}
+function labels(){T=L[lang];document.documentElement.lang=lang;$('b-lang').textContent=T.lang;$('b-ride').textContent=ride?T.stop:T.ride;$('b-ride').classList.toggle('on',!ride);
+ $('b-voice').textContent=voice?T.voiceOn:T.voiceOff;$('b-call').textContent=T.call;$('i-h').textContent=T.ih;$('i-p1').textContent=T.ip1;$('i-p2').textContent=T.ip2;$('i-p3').textContent=T.ip3;
+ $('i-ok').textContent=T.iok;$('i-browse').textContent=T.ibrowse;
+ $('legend').innerHTML='<b>'+T.legend+'</b>'+['35mph','30mph','slow','idle','no_entry'].map(function(k){return '<div><i style="background:'+COL[k]+'"></i>'+T.rules[k][1]+'</div>'}).join('');
+ if(lastRule)show(lastRule.rule,lastRule.zone,0);else{$('r-title').textContent=T.tap;$('r-sub').textContent=''}}
+// ---- map
+var map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[-80.145,25.85],zoom:11.3,attributionControl:{compact:true},
+ maxBounds:[[-80.6,25.4],[-79.8,26.3]]});
+var me=null,baseMk=null;
+map.on('load',function(){fetch('zones.json').then(function(r){return r.json()}).then(function(d){
+ var md=today();Z=d.zones.map(function(z){z.bb=bboxOf(z.geometry);return z});
+ var fc={type:'FeatureCollection',features:Z.map(function(z){var r=ruleOf(z,md);return{type:'Feature',geometry:z.geometry,properties:{id:z.id,rule:r,rank:RANK[r],col:COL[r]}}})};
+ fc.features.sort(function(a,b){return a.properties.rank-b.properties.rank});
+ map.addSource('zones',{type:'geojson',data:fc,attribution:d.attribution});
+ map.addLayer({id:'z-fill',type:'fill',source:'zones',paint:{'fill-color':['get','col'],'fill-opacity':0.33}});
+ map.addLayer({id:'z-line',type:'line',source:'zones',paint:{'line-color':['get','col'],'line-width':1.4}});
+ var el=document.createElement('div');el.style.cssText='width:30px;height:30px;border-radius:50%;background:#fbbf24;border:3px solid #061021;display:flex;align-items:center;justify-content:center;font:800 12px Inter,sans-serif;color:#061021';el.textContent='7';
+ baseMk=new maplibregl.Marker({element:el}).setLngLat(BASE).setPopup(new maplibregl.Popup({offset:18}).setText(T.base)).addTo(map);
+}).catch(function(){toast('zones.json failed')})});
+map.on('click',function(e){if(ride&&me)return;var r=ruleAt(e.lngLat.lng,e.lngLat.lat);lastRule=r;show(r.rule,r.zone,0);$('spd').textContent='—'});
+// ---- location / ride
+function onPos(p){var c=p.coords,ll=[c.longitude,c.latitude];
+ if(!me){var el=document.createElement('div');el.style.cssText='width:22px;height:22px;border-radius:50%;background:#3b82f6;border:4px solid #fff;box-shadow:0 0 0 6px #3b82f655';
+  me=new maplibregl.Marker({element:el}).setLngLat(ll).addTo(map);map.easeTo({center:ll,zoom:14})}else me.setLngLat(ll);
+ if(ride)map.easeTo({center:ll,duration:600});
+ var spd=c.speed!=null&&c.speed>=0?c.speed*2.23694:null;$('spd').textContent=spd==null?'—':Math.round(spd);
+ var r=ruleAt(ll[0],ll[1]);
+ // hysteresis: rule must hold for 2 consecutive fixes before announcing
+ if(!lastRule){lastRule=r}else if(r.rule!==lastRule.rule){if(pend===r.rule)pendN++;else{pend=r.rule;pendN=1}
+  if(pendN>=2){lastRule=r;pend=null;if(ride)say(r.rule==='none'?T.leave:T.enter.replace('{r}',T.rules[r.rule][1]))}}else{pend=null}
+ show(lastRule.rule,lastRule.zone,spd||0);
+ // look ahead along heading
+ var a=$('ahead'),msg='';if(c.heading!=null&&!isNaN(c.heading)&&spd&&spd>4){for(var d=100;d<=300;d+=100){var q=offset(ll[0],ll[1],c.heading,d),qr=ruleAt(q[0],q[1]);
+   if(RANK[qr.rule]>RANK[lastRule.rule]){msg=T.ahead.replace('{d}',d).replace('{r}',T.rules[qr.rule][1]);break}}}
+ a.textContent=msg;a.classList.toggle('show',!!msg);if(msg&&ride&&msg!==lastAhead){lastAhead=msg;say(msg)}if(!msg)lastAhead='';}
+function onErr(){toast(T.noGps,6000)}
+function startWatch(){if(!navigator.geolocation){onErr();return}if(watch!=null)return;toast(T.locating);
+ watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+function keepAwake(on){if(!('wakeLock' in navigator))return;if(on){navigator.wakeLock.request('screen').then(function(w){wake=w}).catch(function(){})}else if(wake){wake.release();wake=null}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ride)keepAwake(true)});
+$('b-ride').onclick=function(){ride=!ride;if(ride){startWatch();keepAwake(true);say(T.ride.replace('▶ ',''))}else keepAwake(false);labels()};
+$('b-voice').onclick=function(){voice=!voice;labels()};
+$('b-lang').onclick=function(){lang={en:'ru',ru:'es',es:'en'}[lang];try{localStorage.setItem('rm_lang',lang)}catch(e){}labels()};
+$('b-leg').onclick=function(){$('legend').classList.toggle('show')};
+$('i-ok').onclick=function(){$('intro').classList.remove('show');ride=true;startWatch();keepAwake(true);labels()};
+$('i-browse').onclick=function(){$('intro').classList.remove('show');labels()};
+// dev: ?sim=lng,lat,heading,mph to test without GPS
+var sim=new URLSearchParams(location.search).get('sim');
+if(sim){var s=sim.split(',').map(Number);map.once('idle',function(){setTimeout(function(){onPos({coords:{longitude:s[0],latitude:s[1],heading:s[2]||0,speed:(s[3]||0)/2.23694}})},800)})}
+window._rm={ruleAt:ruleAt,onPos:onPos,zones:function(){return Z}};
+labels();
+})();
+</script>
+</body></html>

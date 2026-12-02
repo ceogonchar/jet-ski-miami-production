@@ -2,6 +2,7 @@
 # https://jet-ski-miami.com
 
 User-agent: *
+Disallow: /ride-map/
 Allow: /
 Disallow: /admin/
 Disallow: /api/
