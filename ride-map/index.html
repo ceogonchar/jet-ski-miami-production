@@ -41,6 +41,17 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 /* small banners under the top bar */
 .banner{position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));top:calc(64px + var(--sat));z-index:6;display:none;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(11,22,39,.96);border:1px solid var(--line);font-size:15px;max-width:520px;margin:0 auto}
 .banner.show{display:flex}.banner.warn{border-color:var(--amber)}.banner .x{margin-left:auto;flex:0 0 44px;height:44px;border:0;background:transparent;color:var(--mut);font-size:20px}
+
+/* navigation */
+.navtop{position:fixed;left:calc(10px + var(--sal));right:calc(10px + var(--sar));top:calc(8px + var(--sat));z-index:8;display:none;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#0f5132;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:560px;margin:0 auto}
+.navtop.show{display:flex}.navtop.slow{background:#8a5a00}.navtop .ic{font-size:40px;line-height:1;width:48px;text-align:center}
+.navtop .d{font-size:26px;font-weight:900;line-height:1.05}.navtop .tx{font-size:16px;font-weight:700;line-height:1.25}.navtop .sub{font-size:13px;opacity:.85;margin-top:2px}
+.navbot{position:fixed;left:0;right:0;bottom:0;z-index:8;display:none;align-items:center;gap:10px;padding:10px calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal));background:var(--card);border-top:1px solid var(--line);max-width:640px;margin:0 auto}
+.navbot.show{display:flex}.navbot .lim{width:54px;height:54px;border-radius:27px;border:4px solid #ef4444;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex:0 0 54px}
+.navbot .lim.slow{border-color:#fbbf24}.navbot .sp{font-size:28px;font-weight:900;line-height:1;min-width:48px;text-align:center}.navbot .sp small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.navbot .eta{flex:1;min-width:0}.navbot .eta b{font-size:20px;color:#22c55e;display:block}.navbot .eta span{font-size:13px;color:var(--mut)}
+.navbot .btn{flex:0 0 auto;min-width:96px}
+.navigating .top,.navigating .fabs,.navigating .status,.navigating #ahead,.navigating #hint{display:none!important}
 /* route sheet */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px calc(14px + var(--sar)) calc(14px + var(--sab)) calc(14px + var(--sal));display:none;box-shadow:0 -6px 24px rgba(0,0,0,.4);max-width:640px;margin:0 auto}
 .sheet.show{display:block}
@@ -89,8 +100,11 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 
 <div class="sheet" id="rsheet">
  <div class="h" id="r-h"></div><div class="s" id="r-s"></div>
+ <div class="row" id="r-go-row" style="display:none"><button class="btn pri" id="r-go"></button><button class="btn" id="r-demo"></button></div>
  <div class="row"><button class="btn" id="r-from"></button><button class="btn" id="r-ocean"></button><button class="btn sm" id="r-x" aria-label="Close">✕</button></div>
 </div>
+<div class="navtop" id="navtop"><div class="ic" id="n-ic">⬆️</div><div style="flex:1;min-width:0"><div class="d" id="n-d"></div><div class="tx" id="n-tx"></div><div class="sub" id="n-sub"></div></div></div>
+<div class="navbot" id="navbot"><div class="lim" id="n-lim">35</div><div class="sp"><span id="n-sp">0</span><small>mph</small></div><div class="eta"><b id="n-eta"></b><span id="n-rem"></span></div><button class="btn" id="n-stop"></button></div>
 
 <div class="menu" id="menu"><div class="in">
  <div class="legend" id="legend"></div>
@@ -107,7 +121,7 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 <script>
 (function(){
 var L={
- en:{season:{w:'❄️ Winter',s:'☀️ Summer'},close:'Close',
+ en:{nav:{go:'▶ Start',demo:'Demo ride',stop:'End',arrive:'You have arrived',left:'Turn left',right:'Turn right',sl:'Keep left',sr:'Keep right',shl:'Sharp left',shr:'Sharp right',straight:'Continue straight',start:'Head out along the route',slow:'{r} zone ahead — slow down',fast:'Speed up: {r}',into:'into {n}',reroute:'Off route — rerouting…',eta:'ETA {t}',onlyWater:'Navigation works on the water. Showing a demo ride.',in:'In {d}',now:'Now',names:{icw:'the ICW channel',meloy:'Meloy (East) Channel',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'open bay'}},season:{w:'❄️ Winter',s:'☀️ Summer'},close:'Close',
   rules:{'35mph':['35','Up to 35 mph','Speed limit (manatee zone)'],'30mph':['30','Up to 30 mph','Speed limit (manatee zone)'],
    slow:['SLOW','Slow · minimum wake','Off plane, hull settled, small wake'],idle:['IDLE','Idle · no wake','Slowest speed that still steers'],
    no_entry:['NO','No entry','Do not enter'],motorboats_prohibited:['NO','No motorboats','Jet skis not allowed'],
@@ -122,7 +136,7 @@ var L={
   r:{h:'Where to?',pick:'Tap the destination on the map',calc:'Finding the best way…',none:'No water route there — tap another point',
    sum:'<b>{min} min · {mi} mi</b> — fast on {fast}% of the way{slow}',slow:', slow parts ~{s} min',from:{me:'From: me',base:'From: base'},ocean:{y:'🌊 Ocean: yes',n:'🌊 Ocean: no'}},
   enter:'Entering: {r}',leave:'Open water',ahead:'In {d} m: {r}',fast:'Too fast for this zone'},
- ru:{season:{w:'❄️ Зима',s:'☀️ Лето'},close:'Закрыть',
+ ru:{nav:{go:'▶ Поехали',demo:'Демо-поездка',stop:'Завершить',arrive:'Вы прибыли',left:'Поверните налево',right:'Поверните направо',sl:'Держитесь левее',sr:'Держитесь правее',shl:'Резко налево',shr:'Резко направо',straight:'Прямо',start:'Двигайтесь по маршруту',slow:'Впереди зона {r} — сбавьте',fast:'Можно быстрее: {r}',into:'в {n}',reroute:'Сошли с маршрута — перестраиваю…',eta:'прибытие {t}',onlyWater:'Навигация работает на воде. Показываю демо-поездку.',in:'Через {d}',now:'Сейчас',names:{icw:'канал ICW',meloy:'канал Meloy (East Channel)',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'открытый залив'}},season:{w:'❄️ Зима',s:'☀️ Лето'},close:'Закрыть',
   rules:{'35mph':['35','До 35 mph','Лимит скорости (зона ламантинов)'],'30mph':['30','До 30 mph','Лимит скорости (зона ламантинов)'],
    slow:['SLOW','Медленно · малая волна','Не глиссировать, корпус в воде, волна маленькая'],idle:['IDLE','Холостой ход · без волны','Минимальная скорость, при которой рулишь'],
    no_entry:['НЕТ','Въезд запрещён','Сюда нельзя'],motorboats_prohibited:['НЕТ','Моторным нельзя','Гидроциклам нельзя'],
@@ -137,7 +151,7 @@ var L={
   r:{h:'Куда едем?',pick:'Нажмите на карте точку назначения',calc:'Ищу лучший путь…',none:'Туда по воде не проехать — выберите другую точку',
    sum:'<b>{min} мин · {mi} миль</b> — быстро {fast}% пути{slow}',slow:', медленные участки ~{s} мин',from:{me:'Откуда: я',base:'Откуда: база'},ocean:{y:'🌊 Океан: да',n:'🌊 Океан: нет'}},
   enter:'Зона: {r}',leave:'Открытая вода',ahead:'Через {d} м: {r}',fast:'Слишком быстро для этой зоны'},
- es:{season:{w:'❄️ Invierno',s:'☀️ Verano'},close:'Cerrar',
+ es:{nav:{go:'▶ Iniciar',demo:'Paseo demo',stop:'Terminar',arrive:'Ha llegado',left:'Gire a la izquierda',right:'Gire a la derecha',sl:'Manténgase a la izquierda',sr:'Manténgase a la derecha',shl:'Giro cerrado a la izquierda',shr:'Giro cerrado a la derecha',straight:'Siga recto',start:'Siga la ruta',slow:'Zona {r} adelante — reduzca',fast:'Puede acelerar: {r}',into:'hacia {n}',reroute:'Fuera de ruta — recalculando…',eta:'llegada {t}',onlyWater:'La navegación funciona en el agua. Mostrando un paseo demo.',in:'En {d}',now:'Ahora',names:{icw:'el canal ICW',meloy:'el canal Meloy (East)',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'la bahía abierta'}},season:{w:'❄️ Invierno',s:'☀️ Verano'},close:'Cerrar',
   rules:{'35mph':['35','Hasta 35 mph','Límite (zona de manatíes)'],'30mph':['30','Hasta 30 mph','Límite (zona de manatíes)'],
    slow:['SLOW','Lento · poca ola','Sin planear, casco asentado, ola pequeña'],idle:['IDLE','Mínima · sin ola','La velocidad más baja que aún maniobra'],
    no_entry:['NO','Prohibido entrar','No entre'],motorboats_prohibited:['NO','Sin motores','Motos acuáticas no permitidas'],
@@ -188,7 +202,7 @@ function labels(){T=L[lang];document.documentElement.lang=lang;var w=inWinter(to
  $('m-season').textContent=(w?T.season.s:T.season.w)+' ⇄';$('m-ride').textContent=voice?T.ride.on:T.ride.off;$('m-lang').textContent=T.lang+' ⇄';
  $('m-rules').textContent=T.rules_;$('m-rules').href=(lang==='en'?'':'/'+lang)+'/boater-safety/#guide';$('m-call').textContent=T.call;$('m-about').textContent=T.about;$('m-close').textContent=T.close;
  var lg=T.lg;$('legend').innerHTML=[['#15803d',lg.fast],['#86efac',lg.open],['#fbbf24',lg.slow],['#f97316',lg.idle],['#ef4444',lg.no],['#94a3b8',lg.gap]].map(function(x){return '<div><i style="background:'+x[0]+'"></i>'+x[1]+'</div>'}).join('')+'<div><i style="border:2px dashed #15803d"></i>'+lg.later+'</div>';
- $('r-h').textContent=T.r.h;updRoute();if(lastRule)status(lastRule.rule,lastRule.zone,lastSpd)}
+ $('r-h').textContent=T.r.h;$('r-go').textContent=T.nav.go;$('r-demo').textContent=T.nav.demo;$('n-stop').textContent=T.nav.stop;updRoute();if(lastRule)status(lastRule.rule,lastRule.zone,lastSpd)}
 
 // ---- map
 var map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[-80.145,25.85],zoom:11.4,attributionControl:{compact:true},maxBounds:[[-80.6,25.4],[-79.8,26.3]],dragRotate:false,pitchWithRotate:false});
@@ -207,6 +221,8 @@ map.on('load',function(){
   labels();
   var seen=false;try{seen=localStorage.getItem('rm_hint')}catch(e){}
   if(!seen)hint(T.hint);else if(inWinter(today()))hint(T.winterNote,6000);
+  // ask for location right away (the browser shows its own permission prompt); skip only if already denied
+  try{if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(function(st){if(st.state!=='denied')startLoc()}).catch(startLoc);else startLoc()}catch(e){startLoc()}
  })});
 // tap anywhere -> popup with the rule there (or route destination in route mode)
 var popup=null;
@@ -223,8 +239,8 @@ function status(rule,zone,spd){var R=T.rules[rule],b=$('st-b');b.style.backgroun
  $('st-t').innerHTML=R[1]+'<span>'+sub+'</span>';
  var over=(LIMIT[rule]&&spd>LIMIT[rule]+1)||((rule==='slow'||rule==='idle')&&spd>12);$('st-s').textContent=spd?Math.round(spd):'—';$('st-s').style.color=over?'#ef4444':'';
  if(over&&voice&&Date.now()-lastSpeak>15000){lastSpeak=Date.now();say(T.fast)}}
-function onPos(p){var c=p.coords,ll=[c.longitude,c.latitude];meLL=ll;
- if(!me){var el=document.createElement('div');el.style.cssText='width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.25)';me=new maplibregl.Marker({element:el}).setLngLat(ll).addTo(map);map.easeTo({center:ll,zoom:Math.max(map.getZoom(),14)})}
+function onPos(p){var c=p.coords,ll=[c.longitude,c.latitude];if(NAV&&NAV.demo)return;meLL=ll;if(NAV){var sp0=c.speed!=null&&c.speed>=0?c.speed*2.23694:0;if(!me){var el0=document.createElement('div');el0.style.cssText='width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff';me=new maplibregl.Marker({element:el0}).setLngLat(ll).addTo(map)}else me.setLngLat(ll);navTick(ll,sp0,c.heading);return}
+ if(!me){var el=document.createElement('div');el.style.cssText='width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.25)';me=new maplibregl.Marker({element:el}).setLngLat(ll).addTo(map);if(ll[0]>-80.3&&ll[0]<-80.0&&ll[1]>25.65&&ll[1]<26.05)map.easeTo({center:ll,zoom:Math.max(map.getZoom(),14)});else hint(T.locFar.split('—')[0].trim(),4000)}
  else me.setLngLat(ll);if(follow)map.easeTo({center:ll,duration:500});
  var spd=c.speed!=null&&c.speed>=0?c.speed*2.23694:0;lastSpd=spd;var r=ruleAt(ll[0],ll[1]);
  if(!lastRule)lastRule=r;else if(r.rule!==lastRule.rule){if(pend===r.rule)pendN++;else{pend=r.rule;pendN=1}if(pendN>=2){lastRule=r;pend=null;say(r.rule==='none'?T.leave:T.enter.replace('{r}',T.rules[r.rule][1]))}}else pend=null;
@@ -281,25 +297,92 @@ function astar(g,s,t){var w=g.w,n=w*g.h,cost=new Float32Array(n).fill(Infinity),
  if(prev[ti]<0&&si!==ti)return null;var path=[];for(var p=ti;p>=0;p=prev[p])path.push(p);return path.reverse()}
 function updRoute(){$('r-from').textContent=routeFrom==='me'&&meLL?T.r.from.me:T.r.from.base;$('r-ocean').textContent=useOcean?T.r.ocean.y:T.r.ocean.n;$('r-ocean').classList.toggle('on',useOcean)}
 function clearRoute(){if(map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});if(window._dest){window._dest.remove();window._dest=null}lastRoute=null}
-function planRoute(dest){lastRoute=dest;if(popup)popup.remove();$('r-s').textContent=T.r.calc;updRoute();
+
+// ---- route building: A* path -> dense track (for progress), smoothed line (for drawing), events (turns + zone changes)
+function hav(a,b){var R=6371000,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[0]-a[0])*Math.PI/180,x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);return 2*R*Math.asin(Math.sqrt(x))}
+function brg(a,b){var la1=a[1]*Math.PI/180,la2=b[1]*Math.PI/180,dLo=(b[0]-a[0])*Math.PI/180;return(Math.atan2(Math.sin(dLo)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dLo))*180/Math.PI+360)%360}
+function lineTime(g,a,b){var x0=a%g.w,y0=(a-x0)/g.w,x1=b%g.w,y1=(b-x1)/g.w,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,e=dx-dy,n=Math.max(dx,dy),step=n?Math.hypot(dx,dy)/n*g.cm:0,t=0;
+ for(;;){var i=y0*g.w+x0;if(!passable(g,i))return Infinity;if(x0===x1&&y0===y1)return t;t+=step/(SPD[CODES[g.rule[i]]]*0.44704);var e2=2*e;if(e2>-dy){e-=dy;x0+=sx}if(e2<dx){e+=dx;y0+=sy}}}
+// string pulling: jump to the farthest path point reachable in a straight line that is NOT slower than following the path
+// (so the line never cuts through a slow zone the route was avoiding, and never crosses land)
+function smooth(g,path,dense){var out=[0],a=0;while(a<path.length-1){var best=a+1;
+ for(var j=a+2;j<path.length&&j-a<200;j++){var lt=lineTime(g,path[a],path[j]);if(lt<=(dense[j].t-dense[a].t)*1.03+0.5)best=j}
+ out.push(best);a=best}return out}
+function zname(ll){var r=ruleAt(ll[0],ll[1]),lb=r.zone?r.zone.label:'',N=T.nav.names;if(/ICW/i.test(lb))return N.icw;if(/Meloy|East Ch/i.test(lb))return N.meloy;if(/Indian Cr/i.test(lb)&&!/Biscayne/i.test(lb))return N.creek;if(/Haulover/i.test(lb))return N.inlet;if(r.rule==='none')return N.bay;return ''}
+function computeRoute(from,dest){var g=buildGrid(),s=snap(g,cellOf(g,from)),t=inGrid(g,cellOf(g,dest))?snap(g,cellOf(g,dest)):null,path=s&&t?astar(g,s,t):null;if(!path)return null;
+ var dense=[],d=0,tm=0,fastD=0,slowT=0;
+ path.forEach(function(i,k){var x=i%g.w,y=(i-x)/g.w,ll=llOf(g,x,y),r=CODES[g.rule[i]];if(k){var dd=hav(dense[k-1].ll,ll),sp=SPD[r];d+=dd;tm+=dd/(sp*0.44704);if(sp>=30)fastD+=dd;else slowT+=dd/(sp*0.44704)}dense.push({ll:ll,d:d,t:tm,r:r})});
+ var wp=smooth(g,path,dense),line=wp.map(function(k){return dense[k].ll}),ev=[];
+ // turns at smoothed waypoints (merge turns closer than 60 m)
+ for(var w=1;w<wp.length-1;w++){var A=dense[wp[w-1]].ll,B=dense[wp[w]].ll,C=dense[wp[w+1]].ll;if(hav(A,B)<20||hav(B,C)<20)continue;
+  var delta=((brg(B,C)-brg(A,B)+540)%360)-180,ad=Math.abs(delta);if(ad<30)continue;
+  // slight bends (30–50°) only when both legs are long; real turns always
+  if(ad<50&&(hav(A,B)<250||hav(B,C)<250))continue;
+  var type=ad>=120?(delta>0?'shr':'shl'):ad>=50?(delta>0?'right':'left'):(delta>0?'sr':'sl');var last=ev[ev.length-1];
+  if(last&&last.kind==='turn'&&dense[wp[w]].d-last.d<120){if(ad>=50&&/^s[lr]$/.test(last.type)){ev.pop()}else continue}
+  ev.push({kind:'turn',type:type,d:dense[wp[w]].d,ll:B,name:zname(dense[Math.min(dense.length-1,wp[w]+3)].ll)})}
+ // zone changes along the track (runs shorter than 40 m ignored)
+ var runs=[];dense.forEach(function(p,k){var c=SPD[p.r]>=30?'fast':p.r;if(!runs.length||runs[runs.length-1].c!==c)runs.push({c:c,r:p.r,d0:p.d,d1:p.d,k:k});else runs[runs.length-1].d1=p.d});
+ runs=runs.filter(function(r,i){return r.d1-r.d0>=40||i===0});
+ for(var i=1;i<runs.length;i++){if(runs[i].c===runs[i-1].c)continue;var slower=SPD[runs[i].r]<SPD[runs[i-1].r];ev.push({kind:slower?'slow':'fast',r:runs[i].r,d:runs[i].d0,ll:dense[runs[i].k].ll})}
+ ev.push({kind:'arrive',d:d,ll:dense[dense.length-1].ll});ev.sort(function(a,b){return a.d-b.d});
+ return{dense:dense,line:line,ev:ev,dist:d,time:tm,fastD:fastD,slowT:slowT,dest:dest}}
+function drawRoute(R){var slowSegs=[],cur=null;R.dense.forEach(function(p){if(SPD[p.r]<30){if(cur&&cur.r===p.r)cur.c.push(p.ll);else{cur={r:p.r,c:[p.ll]};slowSegs.push(cur)}}else cur=null});
+ var fc={type:'FeatureCollection',features:[{type:'Feature',properties:{k:'main'},geometry:{type:'LineString',coordinates:R.line}}].concat(slowSegs.filter(function(x){return x.c.length>1}).map(function(x){return{type:'Feature',properties:{k:'slow',col:COL[x.r]},geometry:{type:'LineString',coordinates:x.c}}}))};
+ if(map.getSource('route'))map.getSource('route').setData(fc);else{map.addSource('route',{type:'geojson',data:fc});
+  map.addLayer({id:'r-casing',type:'line',source:'route',filter:['==',['get','k'],'main'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':12}});
+  map.addLayer({id:'r-main',type:'line',source:'route',filter:['==',['get','k'],'main'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a73e8','line-width':8}});
+  map.addLayer({id:'r-slow',type:'line',source:'route',filter:['==',['get','k'],'slow'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','col'],'line-width':8,'line-dasharray':[1.2,0.8]}})}}
+var ROUTE=null;
+function planRoute(dest){lastRoute=dest;if(popup)popup.remove();$('r-s').textContent=T.r.calc;$('r-go-row').style.display='none';updRoute();
  if(window._dest)window._dest.remove();window._dest=new maplibregl.Marker({color:'#ef4444'}).setLngLat(dest).addTo(map);
  loadWater(function(){setTimeout(function(){var g=buildGrid(),from=BASE;
   if(routeFrom==='me'&&meLL){if(inGrid(g,cellOf(g,meLL)))from=meLL;else hint(T.locFar,5000)}
-  var s=snap(g,cellOf(g,from)),t=inGrid(g,cellOf(g,dest))?snap(g,cellOf(g,dest)):null,path=s&&t?astar(g,s,t):null;
-  if(!path){$('r-s').textContent=T.r.none;if(map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});return}
-  var line=[],slowSegs=[],cur=null,dist=0,time=0,fastD=0,slowT=0;
-  path.forEach(function(i,k){var x=i%g.w,y=(i-x)/g.w,ll=llOf(g,x,y),r=CODES[g.rule[i]],slow=SPD[r]<30;
-   if(k){var a=path[k-1],ax=a%g.w,dd=Math.hypot(x-ax,y-(a-ax)/g.w)*g.cm,sp=SPD[r];dist+=dd;time+=dd/(sp*0.44704);if(!slow)fastD+=dd;else slowT+=dd/(sp*0.44704)}
-   if(k%2===0||k===path.length-1)line.push(ll);
-   if(slow){if(cur&&cur.r===r)cur.c.push(ll);else{cur={r:r,c:[line[line.length-1]||ll,ll]};slowSegs.push(cur)}}else cur=null});
-  var fc={type:'FeatureCollection',features:[{type:'Feature',properties:{k:'main'},geometry:{type:'LineString',coordinates:line}}].concat(slowSegs.filter(function(s2){return s2.c.length>1}).map(function(s2){return{type:'Feature',properties:{k:'slow',col:COL[s2.r]},geometry:{type:'LineString',coordinates:s2.c}}}))};
-  if(map.getSource('route'))map.getSource('route').setData(fc);else{map.addSource('route',{type:'geojson',data:fc});
-   map.addLayer({id:'r-casing',type:'line',source:'route',filter:['==',['get','k'],'main'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':11}});
-   map.addLayer({id:'r-main',type:'line',source:'route',filter:['==',['get','k'],'main'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a73e8','line-width':7}});
-   map.addLayer({id:'r-slow',type:'line',source:'route',filter:['==',['get','k'],'slow'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','col'],'line-width':7,'line-dasharray':[1.2,0.8]}})}
-  var bb=[180,90,-180,-90];line.forEach(function(c){bb[0]=Math.min(bb[0],c[0]);bb[1]=Math.min(bb[1],c[1]);bb[2]=Math.max(bb[2],c[0]);bb[3]=Math.max(bb[3],c[1])});
-  map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:90,bottom:200,left:40,right:80},maxZoom:15,duration:600});
-  var sl=Math.round(slowT/60);$('r-s').innerHTML=T.r.sum.replace('{min}',Math.max(1,Math.round(time/60))).replace('{mi}',(dist/1609.34).toFixed(1)).replace('{fast}',Math.round(fastD/Math.max(dist,1)*100)).replace('{slow}',sl?T.r.slow.replace('{s}',sl):'')},20)})}
+  var R=computeRoute(from,dest);ROUTE=R;
+  if(!R){$('r-s').textContent=T.r.none;if(map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});return}
+  drawRoute(R);var bb=[180,90,-180,-90];R.line.forEach(function(c){bb[0]=Math.min(bb[0],c[0]);bb[1]=Math.min(bb[1],c[1]);bb[2]=Math.max(bb[2],c[0]);bb[3]=Math.max(bb[3],c[1])});
+  map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:90,bottom:250,left:40,right:80},maxZoom:15,duration:600});
+  var sl=Math.round(R.slowT/60);$('r-s').innerHTML=T.r.sum.replace('{min}',Math.max(1,Math.round(R.time/60))).replace('{mi}',(R.dist/1609.34).toFixed(1)).replace('{fast}',Math.round(R.fastD/Math.max(R.dist,1)*100)).replace('{slow}',sl?T.r.slow.replace('{s}',sl):'');
+  $('r-go-row').style.display='flex'},20)})}
+
+// ---- turn-by-turn navigation
+var NAV=null;
+function fmtDist(m){if(lang==='en'){var ft=m*3.28084;return ft<1000?Math.round(ft/50)*50+' ft':(m/1609.34).toFixed(1)+' mi'}return m<1000?Math.round(m/10)*10+' м'.replace('м',lang==='es'?'m':'м'):(m/1000).toFixed(1)+(lang==='es'?' km':' км')}
+var ICON={left:'⬅️',right:'➡️',sl:'↖️',sr:'↗️',shl:'↩️',shr:'↪️',slow:'⚠️',fast:'✅',arrive:'🏁',straight:'⬆️'};
+function evText(e){if(e.kind==='turn')return T.nav[e.type];if(e.kind==='slow')return T.nav.slow.replace('{r}',T.rules[e.r][1]);if(e.kind==='fast')return T.nav.fast.replace('{r}',T.rules[e.r][1]);return T.nav.arrive}
+function evSub(e){return e.kind==='turn'&&e.name?T.nav.into.replace('{n}',e.name):e.kind==='slow'?T.rules[e.r][2]:''}
+function startNav(demo){if(!ROUTE)return;$('rsheet').classList.remove('show');document.body.classList.add('navigating');routeMode=false;if(popup)popup.remove();
+ NAV={R:ROUTE,idx:0,off:0,said:{},demo:demo,arrived:false};voice=true;keepAwake(true);labels();
+ $('navtop').classList.add('show');$('navbot').classList.add('show');map.easeTo({center:ROUTE.dense[0].ll,zoom:16,duration:600});
+ if(demo)runDemo();else{startLoc();if(meLL)navTick(meLL,lastSpd,null)}}
+function stopNav(){if(NAV&&NAV.timer)clearInterval(NAV.timer);NAV=null;document.body.classList.remove('navigating');$('navtop').classList.remove('show');$('navbot').classList.remove('show');
+ map.easeTo({bearing:0,padding:{top:0,bottom:0,left:0,right:0},duration:500});$('rsheet').classList.add('show');routeMode=true}
+function navTick(ll,spd,heading){var N=NAV;if(!N)return;var D=N.R.dense,best=-1,bd=1e9,lo=Math.max(0,N.idx-30),hi=Math.min(D.length,N.idx+300);
+ for(var k=lo;k<hi;k++){var dd=hav(ll,D[k].ll);if(dd<bd){bd=dd;best=k}}
+ if(bd>120){for(k=0;k<D.length;k+=3){dd=hav(ll,D[k].ll);if(dd<bd){bd=dd;best=k}}}
+ // off route: 3 fixes > 70 m away -> reroute from here
+ if(bd>70&&!N.demo){N.off++;if(N.off>=3){N.off=0;var R2=computeRoute(ll,N.R.dest);if(R2){N.R=R2;N.idx=0;N.said={};drawRoute(R2);hint(T.nav.reroute,3000);say(T.nav.reroute)}return}}else N.off=0;
+ N.idx=best;var s=D[best].d,rem=N.R.dist-s,remT=Math.max(0,N.R.time-D[best].t);
+ var e=null;for(var i=0;i<N.R.ev.length;i++){if(N.R.ev[i].d>s+5){e=N.R.ev[i];break}}
+ if(!e||rem<35){if(!N.arrived){N.arrived=true;$('n-ic').textContent='🏁';$('n-d').textContent=T.nav.arrive;$('n-tx').textContent='';$('n-sub').textContent='';say(T.nav.arrive);setTimeout(stopNav,6000)}return}
+ var dist=e.d-s,key=e.d+'|'+e.kind;
+ $('navtop').classList.toggle('slow',e.kind==='slow');$('n-ic').textContent=ICON[e.kind==='turn'?e.type:e.kind];
+ $('n-d').textContent=dist<25?T.nav.now:fmtDist(dist);$('n-tx').textContent=evText(e);$('n-sub').textContent=evSub(e);
+ if(dist<=400&&dist>120&&!N.said[key+'f']){N.said[key+'f']=1;say(T.nav.in.replace('{d}',fmtDist(dist))+'. '+evText(e)+(evSub(e)&&e.kind==='turn'?' '+evSub(e):''))}
+ if(dist<=80&&!N.said[key+'n']){N.said[key+'n']=1;say(evText(e))}
+ var cr=ruleAt(ll[0],ll[1]).rule,lim=$('n-lim');lim.textContent=LIMIT[cr]?LIMIT[cr]:T.rules[cr][0];lim.classList.toggle('slow',!LIMIT[cr]);
+ $('n-sp').textContent=Math.round(spd||0);$('n-sp').style.color=((LIMIT[cr]&&spd>LIMIT[cr]+1)||((cr==='slow'||cr==='idle')&&spd>12))?'#ef4444':'';
+ var eta=new Date(Date.now()+remT*1000);$('n-eta').textContent=Math.max(1,Math.round(remT/60))+(lang==='en'?' min':' мин'.replace('мин',lang==='es'?'min':'мин'));
+ $('n-rem').textContent=fmtDist(rem)+' · '+T.nav.eta.replace('{t}',pad(eta.getHours())+':'+pad(eta.getMinutes()));
+ var b=heading!=null&&!isNaN(heading)&&spd>3?heading:brg(D[best].ll,D[Math.min(D.length-1,best+6)].ll);
+ map.easeTo({center:ll,bearing:b,zoom:16,padding:{top:Math.round(window.innerHeight*0.35),bottom:90,left:0,right:0},duration:700})}
+function runDemo(){var N=NAV,pos=0,D=N.R.dense;N.timer=setInterval(function(){if(!NAV){return}var k=0;while(k<D.length-1&&D[k+1].d<pos)k++;var p=D[k],zr=ruleAt(p.ll[0],p.ll[1]).rule,sp=Math.max(5,Math.min(SPD[p.r]||5,SPD[zr]||5)-1);
+ pos+=sp*0.44704*0.5*6;var nx=D[Math.min(D.length-1,k+1)],f=nx.d>p.d?Math.min(1,(pos-p.d)/(nx.d-p.d)):0,ll=[p.ll[0]+(nx.ll[0]-p.ll[0])*f,p.ll[1]+(nx.ll[1]-p.ll[1])*f];
+ meLL=ll;if(!me){var el=document.createElement('div');el.style.cssText='width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,.25)';me=new maplibregl.Marker({element:el}).setLngLat(ll).addTo(map)}else me.setLngLat(ll);
+ navTick(ll,sp,brg(p.ll,D[Math.min(D.length-1,k+4)].ll));if(pos>=N.R.dist&&N.timer){clearInterval(N.timer)}},500)}
+$('r-go').onclick=function(){var g=GRID;if(meLL&&g&&inGrid(g,cellOf(g,meLL)))startNav(false);else{hint(T.nav.onlyWater,4000);startNav(true)}};
+$('r-demo').onclick=function(){startNav(true)};
+$('n-stop').onclick=stopNav;
 $('b-route').onclick=function(){routeMode=true;document.body.classList.add('routing');$('rsheet').classList.add('show');$('hint').classList.remove('show');$('r-s').textContent=T.r.pick;updRoute()};
 $('r-x').onclick=function(){routeMode=false;document.body.classList.remove('routing');$('rsheet').classList.remove('show');clearRoute()};
 $('r-from').onclick=function(){routeFrom=routeFrom==='me'?'base':'me';if(routeFrom==='me')startLoc();updRoute();if(lastRoute)planRoute(lastRoute)};
@@ -308,7 +391,7 @@ $('r-ocean').onclick=function(){useOcean=!useOcean;updRoute();if(lastRoute)planR
 // dev/test hook: ?sim=lng,lat,heading,mph
 var sim=new URLSearchParams(location.search).get('sim');
 if(sim){var sv=sim.split(',').map(Number);map.once('idle',function(){setTimeout(function(){onPos({coords:{longitude:sv[0],latitude:sv[1],heading:sv[2]||0,speed:(sv[3]||0)/2.23694}})},800)})}
-window._rm={ruleAt:ruleAt,onPos:onPos,planRoute:planRoute,zones:function(){return Z},setFrom:function(v){routeFrom=v}};
+window._rm={ruleAt:ruleAt,onPos:onPos,planRoute:planRoute,startNav:startNav,route:function(){return ROUTE},nav:function(){return NAV},zones:function(){return Z},setFrom:function(v){routeFrom=v}};
 labels();
 })();
 </script>
