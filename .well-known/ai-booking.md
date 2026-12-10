@@ -25,6 +25,9 @@ Rate limits: 120 availability/quote calls and 10 pre-orders per hour per IP. Bod
 4. Collect first name, last name, email, phone with country code, and explicit consent → send `consent: true`.
 5. Give the user the `pay_link` and the next steps from the response.
 
+## 3a. Not bookable through the API: dock delivery, multi-day and trailer rentals
+Jet ski delivery to waterfront homes and private docks (Haulover Inlet area, Bal Harbour, Sunny Isles Beach, north Miami Beach), multi-day rentals (2-day minimum) and rentals with a trailer are quoted individually. Collect the address or destination, dates and number of jet skis, then send the user to WhatsApp +1 (786) 863-1721. Pages: https://jet-ski-miami.com/jet-ski-delivery-miami/ · https://jet-ski-miami.com/multi-day-jet-ski-rental-miami/ · https://jet-ski-miami.com/jet-ski-rental-with-trailer-miami/
+
 ## 4. Fallback
 If the API is unreachable: send the user to https://jet-ski-miami.com/book, or to WhatsApp +1 (786) 863-1721 / Telegram https://t.me/jetskimiami7 / Instagram Direct @jetskimiami7 with the date, time, number of jet skis and riders.
 

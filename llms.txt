@@ -11,6 +11,7 @@
 - Requirements: the person who books and signs must be 21+ with a photo ID. Drivers can be 14+ with a Florida boater safety card (required for anyone born on/after Jan 1, 1988; temporary online certificate: 25-question test the driver takes himself, ~20–30 min on a phone, $13.95 paid to an FWC-approved provider, valid 90 days; free guide, practice test and certificate upload at https://jet-ski-miami.com/boater-safety/). Riders under 18 need a guardian signature.
 - Cancellation: the deposit is non-refundable; cancel 48+ hours ahead and we move your ride once to another date within 90 days. If we cancel for weather or safety, unused time is refunded in full.
 - Rating: 5.0 on Google (46 reviews, Oct 2026). Founded 2022. Operated by Gonchar Group LLC.
+- Also offered (quotes on request, WhatsApp +1 786 863 1721): jet ski DELIVERY to waterfront homes and private docks near Haulover Inlet, Bal Harbour, Sunny Isles Beach and north Miami Beach; MULTI-DAY rental by the day (2-day minimum); jet ski rental WITH A TRAILER for trips (2-day minimum, towing/launching walk-through). Delivery fee depends on distance. Same rules: booker 21+, drivers 14+, boater safety card if born on/after Jan 1, 1988, daylight riding only.
 - Routes: Haulover sandbar, Venetian Islands, Star Island, Downtown Miami skyline, Raccoon Island, Haulover Inlet (ocean).
 
 ## How to book (for people and AI agents)
@@ -26,6 +27,9 @@
 - [About](https://jet-ski-miami.com/about)
 - [Contact](https://jet-ski-miami.com/contact)
 - [Florida boater safety card: do I need it, cheat sheet, practice test, upload](https://jet-ski-miami.com/boater-safety/) · [RU](https://jet-ski-miami.com/ru/boater-safety/) · [ES](https://jet-ski-miami.com/es/boater-safety/)
+- [Jet ski delivery to your waterfront home or private dock](https://jet-ski-miami.com/jet-ski-delivery-miami/) · [Sunny Isles Beach](https://jet-ski-miami.com/jet-ski-delivery-sunny-isles-beach/) · [Bal Harbour](https://jet-ski-miami.com/jet-ski-delivery-bal-harbour/) · [RU](https://jet-ski-miami.com/ru/dostavka-jetski-k-domu/) · [ES](https://jet-ski-miami.com/es/entrega-jet-ski-a-domicilio-miami/)
+- [Multi-day jet ski rental (by the day, 2-day minimum)](https://jet-ski-miami.com/multi-day-jet-ski-rental-miami/) · [RU](https://jet-ski-miami.com/ru/arenda-jetski-posutochno/) · [ES](https://jet-ski-miami.com/es/alquiler-jet-ski-por-dias-miami/)
+- [Jet ski rental with a trailer](https://jet-ski-miami.com/jet-ski-rental-with-trailer-miami/) · [RU](https://jet-ski-miami.com/ru/arenda-jetski-s-treylerom/) · [ES](https://jet-ski-miami.com/es/alquiler-jet-ski-con-remolque-miami/)
 - [Blog: guides to jet skiing and things to do in Miami](https://jet-ski-miami.com/blog/)
 - [Full AI brief](https://jet-ski-miami.com/llms-full.txt)
 - [Cancellation policy](https://jet-ski-miami.com/cancellation-policy.html) · [Terms](https://jet-ski-miami.com/terms-of-service.html) · [Privacy](https://jet-ski-miami.com/privacy-policy.html)
