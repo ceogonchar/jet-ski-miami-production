@@ -54,6 +54,9 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 .navigating .top,.navigating .fabs,.navigating .status,.navigating #ahead,.navigating #hint{display:none!important}
 .navctl{position:fixed;right:calc(12px + var(--sar));bottom:calc(92px + var(--sab));z-index:8;display:none;flex-direction:column;gap:10px;align-items:flex-end}
 .navigating .navctl{display:flex}.navctl .pill{height:48px}.navctl .pri{background:#1a73e8;border-color:#1a73e8;color:#fff;display:none}.navctl.free .pri{display:flex}
+.tcard{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0f1f36;color:var(--txt);min-height:56px}
+.tcard b{display:block;font-size:15px}.tcard span{font-size:13px;color:var(--mut)}.tour .fabs{bottom:calc(var(--sab) + 260px)}.tour .status{display:none!important}
+#tsheet{max-height:72dvh;overflow:auto;overscroll-behavior:contain}#t-det ol{margin:6px 0 0;padding-left:20px}#t-det li{margin:2px 0}
 /* route sheet */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px calc(14px + var(--sar)) calc(14px + var(--sab)) calc(14px + var(--sal));display:none;box-shadow:0 -6px 24px rgba(0,0,0,.4);max-width:640px;margin:0 auto}
 .sheet.show{display:block}
@@ -96,6 +99,7 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 <div class="status" id="status"><div class="badge" id="st-b"></div><div class="t" id="st-t"></div><div class="spd"><span id="st-s">—</span><small id="st-u">mph</small></div></div>
 
 <div class="fabs">
+ <button class="fab" id="b-tours" aria-label="Recommended routes">⭐</button>
  <button class="fab route" id="b-route" aria-label="Route">🧭</button>
  <button class="fab" id="b-loc" aria-label="My location">◎</button>
 </div>
@@ -105,12 +109,19 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
  <div class="row" id="r-go-row" style="display:none"><button class="btn pri" id="r-go"></button><button class="btn" id="r-demo"></button></div>
  <div class="row"><button class="btn" id="r-from"></button><button class="btn" id="r-ocean"></button><button class="btn sm" id="r-x" aria-label="Close">✕</button></div>
 </div>
+<div class="sheet" id="tsheet">
+ <div class="h" id="t-h"></div><div id="t-list"></div>
+ <div id="t-det" class="s" style="display:none"></div>
+ <div class="row" id="t-go-row" style="display:none"><button class="btn pri" id="t-go"></button><button class="btn" id="t-demo"></button></div>
+ <div class="row"><button class="btn" id="t-back" style="display:none"></button><button class="btn sm" id="t-x" aria-label="Close">✕</button></div>
+</div>
 <div class="navtop" id="navtop"><div class="ic" id="n-ic">⬆️</div><div style="flex:1;min-width:0"><div class="d" id="n-d"></div><div class="tx" id="n-tx"></div><div class="sub" id="n-sub"></div></div></div>
 <div class="navbot" id="navbot"><div class="lim" id="n-lim">35</div><div class="sp"><span id="n-sp">0</span><small id="n-u">mph</small></div><div class="eta"><b id="n-eta"></b><span id="n-rem"></span></div><button class="btn" id="n-stop"></button></div>
 <div class="navctl" id="navctl"><button class="pill" id="n-ov"></button><button class="pill pri" id="n-ce"></button></div>
 
 <div class="menu" id="menu"><div class="in">
  <div class="legend" id="legend"></div>
+ <button class="btn" id="m-tours"></button>
  <button class="btn" id="m-ride"></button>
  <button class="btn" id="m-season"></button>
  <button class="btn" id="m-lang"></button>
@@ -124,7 +135,7 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 <script>
 (function(){
 var L={
- en:{nav:{go:'▶ Start',demo:'Demo ride',stop:'End',arrive:'You have arrived',left:'Turn left',right:'Turn right',sl:'Keep left',sr:'Keep right',shl:'Sharp left',shr:'Sharp right',straight:'Continue straight',start:'Head out along the route',slow:'{r} zone ahead — slow down',fast:'Speed up: {r}',zone:'Next: {r}',bridge:'Bridge — idle speed',low:'Low bridge ({c} m) — duck down, idle speed',blocked:'Low bridge {c} m — a jet ski cannot pass',bunk:'Bridge, clearance unknown — idle, careful',overview:'Whole route',center:'Recenter',into:'into {n}',reroute:'Off route — rerouting…',eta:'ETA {t}',onlyWater:'Navigation works on the water. Showing a demo ride.',in:'In {d}',now:'Now',names:{icw:'the ICW channel',meloy:'Meloy (East) Channel',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'open bay'}},season:{w:'❄️ Winter',s:'☀️ Summer'},close:'Close',
+ en:{tr:{h:'Recommended routes',back:'‹ All routes',ride:'riding',stops:'stops',total:'total',stopEv:'Stop: {n} — {m} min',fromBase:'Start and finish at our dock, 1571 Stillwater Drive.',calc:'Calculating…',fits:'fits {p}',over:'longer than {p} — shorten the stops'},nav:{go:'▶ Start',demo:'Demo ride',stop:'End',arrive:'You have arrived',left:'Turn left',right:'Turn right',sl:'Keep left',sr:'Keep right',shl:'Sharp left',shr:'Sharp right',straight:'Continue straight',start:'Head out along the route',slow:'{r} zone ahead — slow down',fast:'Speed up: {r}',zone:'Next: {r}',bridge:'Bridge — idle speed',low:'Low bridge ({c} m) — duck down, idle speed',blocked:'Low bridge {c} m — a jet ski cannot pass',bunk:'Bridge, clearance unknown — idle, careful',overview:'Whole route',center:'Recenter',into:'into {n}',reroute:'Off route — rerouting…',eta:'ETA {t}',onlyWater:'Navigation works on the water. Showing a demo ride.',in:'In {d}',now:'Now',names:{icw:'the ICW channel',meloy:'Meloy (East) Channel',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'open bay'}},season:{w:'❄️ Winter',s:'☀️ Summer'},close:'Close',
   mph:'mph',rules:{'35mph':['35','Up to 35 mph','Speed limit (manatee zone)'],'30mph':['30','Up to 30 mph','Speed limit (manatee zone)'],bridge:['BRIDGE','Bridge — idle','Idle speed under the bridge'],
    slow:['SLOW','Slow · minimum wake','Off plane, hull settled, small wake'],idle:['IDLE','Idle · no wake','Slowest speed that still steers'],
    no_entry:['NO','No entry','Do not enter'],motorboats_prohibited:['NO','No motorboats','Jet skis not allowed'],
@@ -139,7 +150,7 @@ var L={
   r:{h:'Where to?',pick:'Tap the destination on the map',calc:'Finding the best way…',none:'No water route there — tap another point',
    sum:'<b>{min} min · {mi} mi</b> — fast on {fast}% of the way{slow}',slow:', slow parts ~{s} min',from:{me:'From: me',base:'From: base'},ocean:{y:'🌊 Ocean: yes',n:'🌊 Ocean: no'}},
   enter:'Entering: {r}',leave:'Open water',ahead:'In {d} m: {r}',fast:'Too fast for this zone'},
- ru:{nav:{go:'▶ Поехали',demo:'Демо-поездка',stop:'Завершить',arrive:'Вы прибыли',left:'Поверните налево',right:'Поверните направо',sl:'Держитесь левее',sr:'Держитесь правее',shl:'Резко налево',shr:'Резко направо',straight:'Прямо',start:'Двигайтесь по маршруту',slow:'Впереди зона {r} — сбавьте',fast:'Можно быстрее: {r}',zone:'Дальше: {r}',bridge:'Мост — холостой ход',low:'Низкий мост ({c} м) — пригнитесь, холостой ход',blocked:'Низкий мост {c} м — гидроцикл не пройдёт',bunk:'Мост, высота неизвестна — холостой ход, осторожно',overview:'Весь маршрут',center:'Вернуться',into:'в {n}',reroute:'Сошли с маршрута — перестраиваю…',eta:'прибытие {t}',onlyWater:'Навигация работает на воде. Показываю демо-поездку.',in:'Через {d}',now:'Сейчас',names:{icw:'канал ICW',meloy:'канал Meloy (East Channel)',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'открытый залив'}},season:{w:'❄️ Зима',s:'☀️ Лето'},close:'Закрыть',
+ ru:{tr:{h:'Рекомендованные маршруты',back:'‹ Все маршруты',ride:'в пути',stops:'остановки',total:'всего',stopEv:'Остановка: {n} — {m} мин',fromBase:'Старт и финиш — наш причал, 1571 Stillwater Drive.',calc:'Считаю маршрут…',fits:'укладывается в {p}',over:'дольше, чем {p} — сократите остановки'},nav:{go:'▶ Поехали',demo:'Демо-поездка',stop:'Завершить',arrive:'Вы прибыли',left:'Поверните налево',right:'Поверните направо',sl:'Держитесь левее',sr:'Держитесь правее',shl:'Резко налево',shr:'Резко направо',straight:'Прямо',start:'Двигайтесь по маршруту',slow:'Впереди зона {r} — сбавьте',fast:'Можно быстрее: {r}',zone:'Дальше: {r}',bridge:'Мост — холостой ход',low:'Низкий мост ({c} м) — пригнитесь, холостой ход',blocked:'Низкий мост {c} м — гидроцикл не пройдёт',bunk:'Мост, высота неизвестна — холостой ход, осторожно',overview:'Весь маршрут',center:'Вернуться',into:'в {n}',reroute:'Сошли с маршрута — перестраиваю…',eta:'прибытие {t}',onlyWater:'Навигация работает на воде. Показываю демо-поездку.',in:'Через {d}',now:'Сейчас',names:{icw:'канал ICW',meloy:'канал Meloy (East Channel)',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'открытый залив'}},season:{w:'❄️ Зима',s:'☀️ Лето'},close:'Закрыть',
   mph:'миль в час',rules:{'35mph':['35','До 35 миль в час','Лимит скорости (зона ламантинов)'],'30mph':['30','До 30 миль в час','Лимит скорости (зона ламантинов)'],bridge:['МОСТ','Мост — холостой ход','Под мостом самый малый ход'],
    slow:['SLOW','Медленно · малая волна','Не глиссировать, корпус в воде, волна маленькая'],idle:['IDLE','Холостой ход · без волны','Минимальная скорость, при которой рулишь'],
    no_entry:['НЕТ','Въезд запрещён','Сюда нельзя'],motorboats_prohibited:['НЕТ','Моторным нельзя','Гидроциклам нельзя'],
@@ -154,7 +165,7 @@ var L={
   r:{h:'Куда едем?',pick:'Нажмите на карте точку назначения',calc:'Ищу лучший путь…',none:'Туда по воде не проехать — выберите другую точку',
    sum:'<b>{min} мин · {mi} миль</b> — быстро {fast}% пути{slow}',slow:', медленные участки ~{s} мин',from:{me:'Откуда: я',base:'Откуда: база'},ocean:{y:'🌊 Океан: да',n:'🌊 Океан: нет'}},
   enter:'Зона: {r}',leave:'Открытая вода',ahead:'Через {d} м: {r}',fast:'Слишком быстро для этой зоны'},
- es:{nav:{go:'▶ Iniciar',demo:'Paseo demo',stop:'Terminar',arrive:'Ha llegado',left:'Gire a la izquierda',right:'Gire a la derecha',sl:'Manténgase a la izquierda',sr:'Manténgase a la derecha',shl:'Giro cerrado a la izquierda',shr:'Giro cerrado a la derecha',straight:'Siga recto',start:'Siga la ruta',slow:'Zona {r} adelante — reduzca',fast:'Puede acelerar: {r}',zone:'Siguiente: {r}',bridge:'Puente — velocidad mínima',low:'Puente bajo ({c} m) — agáchese, mínima',blocked:'Puente bajo {c} m — la moto no pasa',bunk:'Puente, altura desconocida — mínima, con cuidado',overview:'Toda la ruta',center:'Centrar',into:'hacia {n}',reroute:'Fuera de ruta — recalculando…',eta:'llegada {t}',onlyWater:'La navegación funciona en el agua. Mostrando un paseo demo.',in:'En {d}',now:'Ahora',names:{icw:'el canal ICW',meloy:'el canal Meloy (East)',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'la bahía abierta'}},season:{w:'❄️ Invierno',s:'☀️ Verano'},close:'Cerrar',
+ es:{tr:{h:'Rutas recomendadas',back:'‹ Todas las rutas',ride:'navegando',stops:'paradas',total:'total',stopEv:'Parada: {n} — {m} min',fromBase:'Salida y llegada en nuestro muelle, 1571 Stillwater Drive.',calc:'Calculando…',fits:'cabe en {p}',over:'más largo que {p} — acorte las paradas'},nav:{go:'▶ Iniciar',demo:'Paseo demo',stop:'Terminar',arrive:'Ha llegado',left:'Gire a la izquierda',right:'Gire a la derecha',sl:'Manténgase a la izquierda',sr:'Manténgase a la derecha',shl:'Giro cerrado a la izquierda',shr:'Giro cerrado a la derecha',straight:'Siga recto',start:'Siga la ruta',slow:'Zona {r} adelante — reduzca',fast:'Puede acelerar: {r}',zone:'Siguiente: {r}',bridge:'Puente — velocidad mínima',low:'Puente bajo ({c} m) — agáchese, mínima',blocked:'Puente bajo {c} m — la moto no pasa',bunk:'Puente, altura desconocida — mínima, con cuidado',overview:'Toda la ruta',center:'Centrar',into:'hacia {n}',reroute:'Fuera de ruta — recalculando…',eta:'llegada {t}',onlyWater:'La navegación funciona en el agua. Mostrando un paseo demo.',in:'En {d}',now:'Ahora',names:{icw:'el canal ICW',meloy:'el canal Meloy (East)',creek:'Indian Creek',inlet:'Haulover Inlet',bay:'la bahía abierta'}},season:{w:'❄️ Invierno',s:'☀️ Verano'},close:'Cerrar',
   mph:'millas/h',rules:{'35mph':['35','Hasta 35 millas por hora','Límite (zona de manatíes)'],'30mph':['30','Hasta 30 millas por hora','Límite (zona de manatíes)'],bridge:['PUENTE','Puente — mínima','Velocidad mínima bajo el puente'],
    slow:['SLOW','Lento · poca ola','Sin planear, casco asentado, ola pequeña'],idle:['IDLE','Mínima · sin ola','La velocidad más baja que aún maniobra'],
    no_entry:['NO','Prohibido entrar','No entre'],motorboats_prohibited:['NO','Sin motores','Motos acuáticas no permitidas'],
@@ -172,7 +183,7 @@ var L={
 var COL={bridge:'#a855f7','35mph':'#15803d','30mph':'#22c55e',none:'#86efac',slow:'#fbbf24',idle:'#f97316',no_entry:'#ef4444',motorboats_prohibited:'#ef4444',gap:'#94a3b8'};
 var RANK={no_entry:6,motorboats_prohibited:5,idle:4,slow:3,'30mph':2,'35mph':1,gap:0.5,none:0};
 var LIMIT={'35mph':35,'30mph':30};
-var BASE=[-80.1244,25.9066];
+var BASE=[-80.13749,25.86918]; // 1571 Stillwater Dr, Miami Beach (our dock)
 var lang;try{lang=localStorage.getItem('rm_lang')}catch(e){}lang=lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 var T=L[lang],Z=[],MD=null,me=null,meLL=null,follow=false,watch=null,voice=false,lastRule=null,pend=null,pendN=0,lastAhead='',lastSpeak=0,wake=null;
 function $(i){return document.getElementById(i)}
@@ -215,9 +226,9 @@ $('hint-x').onclick=function(){$('hint').classList.remove('show');try{localStora
 // ---- texts
 function labels(){T=L[lang];document.documentElement.lang=lang;var w=inWinter(today());$('b-season').textContent=w?T.season.w:T.season.s;$('b-season').classList.toggle('on',!!MD);
  $('m-season').textContent=(w?T.season.s:T.season.w)+' ⇄';$('m-ride').textContent=voice?T.ride.on:T.ride.off;$('m-lang').textContent=T.lang+' ⇄';
- $('m-rules').textContent=T.rules_;$('m-rules').href=(lang==='en'?'':'/'+lang)+'/boater-safety/#guide';$('m-call').textContent=T.call;$('m-about').textContent=T.about;$('m-close').textContent=T.close;
+ $('m-rules').textContent=T.rules_;$('m-rules').href=(lang==='en'?'':'/'+lang)+'/boater-safety/#guide';$('m-call').textContent=T.call;$('m-about').textContent=T.about;$('m-close').textContent=T.close;$('m-tours').textContent='⭐ '+T.tr.h;
  var lg=T.lg;$('legend').innerHTML=[['#15803d',lg.fast],['#86efac',lg.open],['#fbbf24',lg.slow],['#f97316',lg.idle],['#ef4444',lg.no],['#94a3b8',lg.gap]].map(function(x){return '<div><i style="background:'+x[0]+'"></i>'+x[1]+'</div>'}).join('')+'<div><i style="border:2px dashed #15803d"></i>'+lg.later+'</div><div><i style="background:#a855f7"></i>'+T.nav.bridge+'</div><div><i style="background:#dc2626"></i>'+T.nav.blocked.replace(' {c} м','').replace(' {c} m','')+'</div>';
- $('r-h').textContent=T.r.h;$('r-go').textContent=T.nav.go;$('r-demo').textContent=T.nav.demo;$('n-stop').textContent=T.nav.stop;$('st-u').textContent=T.mph;$('n-u').textContent=T.mph;$('n-ov').textContent='🗺 '+T.nav.overview;$('n-ce').textContent='◎ '+T.nav.center;updRoute();if(lastRule)status(lastRule.rule,lastRule.zone,lastSpd)}
+ $('r-h').textContent=T.r.h;$('r-go').textContent=T.nav.go;$('r-demo').textContent=T.nav.demo;$('n-stop').textContent=T.nav.stop;$('t-h').textContent=T.tr.h;$('t-back').textContent=T.tr.back;$('t-go').textContent=T.nav.go;$('t-demo').textContent=T.nav.demo;$('st-u').textContent=T.mph;$('n-u').textContent=T.mph;$('n-ov').textContent='🗺 '+T.nav.overview;$('n-ce').textContent='◎ '+T.nav.center;updRoute();if(lastRule)status(lastRule.rule,lastRule.zone,lastSpd)}
 
 // ---- map
 var map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[-80.145,25.85],zoom:11.4,attributionControl:{compact:true},maxBounds:[[-80.6,25.4],[-79.8,26.3]],dragRotate:false,pitchWithRotate:false});
@@ -281,7 +292,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 
 // ---- menu
 function openMenu(){$('menu').classList.add('show')}function closeMenu(){$('menu').classList.remove('show')}
-$('b-menu').onclick=openMenu;$('m-close').onclick=closeMenu;$('menu').onclick=function(e){if(e.target.id==='menu')closeMenu()};
+$('b-menu').onclick=openMenu;$('m-tours').onclick=function(){closeMenu();showTours()};$('m-close').onclick=closeMenu;$('menu').onclick=function(e){if(e.target.id==='menu')closeMenu()};
 $('m-ride').onclick=function(){voice=!voice;if(voice){startLoc();keepAwake(true);follow=true;$('b-loc').classList.add('on');say(T.ride.on.replace(/^\S+\s/,''))}else keepAwake(false);labels()};
 function toggleSeason(){if(MD)MD=null;else MD=inWinter(realMD())?'07-01':'01-15';if(map.getSource('zones'))map.getSource('zones').setData(zonesFC());GRID=null;labels();
  if(popup)popup.remove();if(lastRoute)planRoute(lastRoute);else if(MD)hint(inWinter(today())?T.winterNote:'☀️ '+fmtMD('05-01')+'–'+fmtMD('11-14'),4000)}
@@ -384,20 +395,68 @@ function planRoute(dest){lastRoute=dest;if(popup)popup.remove();$('r-s').textCon
 // ---- turn-by-turn navigation
 var NAV=null;
 function fmtDist(m){if(lang==='en'){var ft=m*3.28084;return ft<1000?Math.round(ft/50)*50+' ft':(m/1609.34).toFixed(1)+' mi'}return m<1000?Math.round(m/10)*10+' м'.replace('м',lang==='es'?'m':'м'):(m/1000).toFixed(1)+(lang==='es'?' km':' км')}
-var ICON={zone:'➡️',bridge:'🌉',left:'⬅️',right:'➡️',sl:'↖️',sr:'↗️',shl:'↩️',shr:'↪️',slow:'⚠️',fast:'✅',arrive:'🏁',straight:'⬆️'};
-function evText(e){if(e.kind==='bridge')return e.bf?bridgeText(e.bf):T.nav.bridge;if(e.kind==='turn')return T.nav[e.type];if(e.kind==='slow')return T.nav.slow.replace('{r}',T.rules[e.r][1]);if(e.kind==='fast')return T.nav.fast.replace('{r}',T.rules[e.r][1]);if(e.kind==='zone')return T.nav.zone.replace('{r}',T.rules[e.r][1]);return T.nav.arrive}
+var ICON={stop:'📍',zone:'➡️',bridge:'🌉',left:'⬅️',right:'➡️',sl:'↖️',sr:'↗️',shl:'↩️',shr:'↪️',slow:'⚠️',fast:'✅',arrive:'🏁',straight:'⬆️'};
+function evText(e){if(e.kind==='stop')return T.tr.stopEv.replace('{n}',e.name).replace('{m}',e.stop);if(e.kind==='bridge')return e.bf?bridgeText(e.bf):T.nav.bridge;if(e.kind==='turn')return T.nav[e.type];if(e.kind==='slow')return T.nav.slow.replace('{r}',T.rules[e.r][1]);if(e.kind==='fast')return T.nav.fast.replace('{r}',T.rules[e.r][1]);if(e.kind==='zone')return T.nav.zone.replace('{r}',T.rules[e.r][1]);return T.nav.arrive}
 function evSub(e){return e.kind==='turn'&&e.name?T.nav.into.replace('{n}',e.name):e.kind==='slow'?T.rules[e.r][2]:''}
-function startNav(demo){if(!ROUTE)return;$('rsheet').classList.remove('show');document.body.classList.add('navigating');routeMode=false;if(popup)popup.remove();
+
+// ---- recommended rental routes from our dock (1571 Stillwater Dr). Times are computed live from the zones/season.
+var WP={raccoon:{ll:[-80.1352,25.8990],n:{ru:'Остров Енотов (Sandspur)',en:'Raccoon Island (Sandspur)',es:'Isla de los Mapaches (Sandspur)'}},
+ sandbar:{ll:[-80.1292,25.9022],n:{ru:'Сэндбар Haulover',en:'Haulover Sandbar',es:'Haulover Sandbar'}},
+ venetian:{ll:[-80.1600,25.7915],n:{ru:'Венецианские острова',en:'Venetian Islands',es:'Islas Venecianas'}},
+ star:{ll:[-80.1505,25.7792],n:{ru:'Star Island (дома звёзд)',en:'Star Island (celebrity homes)',es:'Star Island (casas de famosos)'}},
+ downtown:{ll:[-80.1775,25.7860],n:{ru:'Вид на даунтаун Майами',en:'Downtown Miami skyline',es:'Vista del downtown de Miami'}},
+ pace:{ll:[-80.1745,25.7995],n:{ru:'Острова Pace Picnic',en:'Pace Picnic Islands',es:'Islas Pace Picnic'}}};
+var TOURS=[
+ {id:'raccoon',limit:60,h:{ru:'Остров Енотов и обратно',en:'Raccoon Island & back',es:'Isla de los Mapaches y regreso'},p:{ru:'1 час',en:'1 hour',es:'1 hora'},
+  wps:[['raccoon',20]],d:{ru:'Самый короткий: по заливу на север к острову с енотами, остановка, обратно.',en:'The short one: north across the bay to the raccoon island, a stop, and back.',es:'La corta: al norte por la bahía hasta la isla de los mapaches, parada y regreso.'}},
+ {id:'h1',limit:60,h:{ru:'1 час: остров Енотов + сэндбар',en:'1 hour: Raccoon Island + sandbar',es:'1 hora: Isla de los Mapaches + banco de arena'},p:{ru:'1 час',en:'1 hour',es:'1 hora'},
+  wps:[['raccoon',10],['sandbar',15]],d:{ru:'Остров Енотов, затем купание на сэндбаре Haulover у выхода в океан.',en:'Raccoon Island, then a swim stop at Haulover Sandbar by the inlet.',es:'Isla de los Mapaches y luego baño en el banco de arena de Haulover.'}},
+ {id:'downtown',limit:150,h:{ru:'Даунтаун и обратно',en:'Downtown & back',es:'Downtown y regreso'},p:{ru:'2 часа (на воде 2,5 ч)',en:'2 hours (2.5 h on the water)',es:'2 horas (2,5 h en el agua)'},
+  wps:[['downtown',15]],d:{ru:'Прямо на юг по скоростным каналам к небоскрёбам даунтауна, фото-стоп, обратно.',en:'Straight south along the fast channels to the downtown skyline, photo stop, back.',es:'Directo al sur por los canales rápidos hasta el skyline, parada de fotos y regreso.'}},
+ {id:'h2',limit:150,h:{ru:'2 часа: Венецианские острова, Star Island, даунтаун',en:'2 hours: Venetian Islands, Star Island, downtown',es:'2 horas: Islas Venecianas, Star Island, downtown'},p:{ru:'2 часа (на воде 2,5 ч)',en:'2 hours (2.5 h on the water)',es:'2 horas (2,5 h en el agua)'},
+  wps:[['venetian',0],['star',10],['downtown',15]],d:{ru:'Главный маршрут: острова, дома звёзд на Star Island и вид на даунтаун.',en:'The classic: islands, celebrity homes on Star Island and the downtown skyline.',es:'El clásico: islas, casas de famosos en Star Island y el skyline.'}},
+ {id:'h3',limit:180,h:{ru:'3 часа: всё сразу',en:'3 hours: the full tour',es:'3 horas: todo el recorrido'},p:{ru:'3 часа',en:'3 hours',es:'3 horas'},
+  wps:[['raccoon',10],['sandbar',15],['venetian',0],['star',5],['downtown',10],['pace',10]],d:{ru:'Остров Енотов и сэндбар, затем на юг: Венецианские острова, Star Island, даунтаун, острова Pace Picnic и домой.',en:'Raccoon Island and the sandbar, then south: Venetian Islands, Star Island, downtown, Pace Picnic Islands and home.',es:'Isla de los Mapaches y banco de arena, luego al sur: Islas Venecianas, Star Island, downtown, Pace Picnic y regreso.'}}];
+function tourRoute(from,list){var pts=[from].concat(list.map(function(w){return WP[w[0]].ll})).concat([BASE]),legs=[];
+ for(var i=0;i<pts.length-1;i++){var r=computeRoute(pts[i],pts[i+1]);if(!r)return null;legs.push(r)}
+ var R={dense:[],line:[],ev:[],dist:0,time:0,fastD:0,slowT:0,stopMin:0,legEnds:[],wps:list,dest:BASE,tour:true};
+ legs.forEach(function(L2,i){var oD=R.dist,oT=R.time,oC=R.dense.length?R.dense[R.dense.length-1].c:0;
+  L2.dense.forEach(function(p,k){if(i&&!k)return;R.dense.push({ll:p.ll,d:p.d+oD,t:p.t+oT,c:p.c+oC,r:p.r})});R.line=R.line.concat(L2.line);
+  L2.ev.forEach(function(e){if(e.kind!=='arrive'){var e2=Object.assign({},e);e2.d+=oD;R.ev.push(e2)}});
+  R.dist+=L2.dist;R.time+=L2.time;R.fastD+=L2.fastD;R.slowT+=L2.slowT;R.legEnds.push(R.dist);
+  if(i<list.length){var w=list[i];R.ev.push({kind:'stop',d:R.dist,ll:WP[w[0]].ll,name:WP[w[0]].n[lang],stop:w[1]});R.stopMin+=w[1]}});
+ R.ev.push({kind:'arrive',d:R.dist,ll:BASE});R.ev.sort(function(a,b){return a.d-b.d});return R}
+var tourMk=[],curTour=null;
+function clearTour(){tourMk.forEach(function(m){m.remove()});tourMk=[];curTour=null}
+function showTours(){clearRoute();clearTour();routeMode=false;$('rsheet').classList.remove('show');document.body.classList.remove('routing');document.body.classList.add('tour');
+ $('t-list').innerHTML=TOURS.map(function(t,i){return '<button class="tcard" data-i="'+i+'"><b>'+t.h[lang]+'</b><span>'+t.p[lang]+' · '+t.d[lang]+'</span></button>'}).join('');
+ $('t-list').style.display='block';$('t-det').style.display='none';$('t-go-row').style.display='none';$('t-back').style.display='none';$('tsheet').classList.add('show');
+ [].forEach.call($('t-list').querySelectorAll('.tcard'),function(b){b.onclick=function(){openTour(TOURS[+b.getAttribute('data-i')])}})}
+function openTour(t){curTour=t;$('tsheet').classList.add('show');document.body.classList.add('tour');$('hint').classList.remove('show');$('t-list').style.display='none';$('t-back').style.display='flex';$('t-det').style.display='block';$('t-det').textContent=T.tr.calc;
+ loadWater(function(){setTimeout(function(){var R=tourRoute(BASE,t.wps);if(!R){$('t-det').textContent=T.r.none;return}ROUTE=R;drawRoute(R);
+  tourMk.forEach(function(m){m.remove()});tourMk=t.wps.map(function(w,i){var el=document.createElement('div');el.style.cssText='min-width:28px;height:28px;border-radius:14px;background:#fff;color:#0b1627;font:800 14px sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid #1a73e8;padding:0 6px;box-shadow:0 2px 8px rgba(0,0,0,.4)';el.textContent=String(i+1);
+   return new maplibregl.Marker({element:el}).setLngLat(WP[w[0]].ll).setPopup(new maplibregl.Popup({offset:16}).setText((i+1)+'. '+WP[w[0]].n[lang]+(w[1]?' — '+w[1]+(lang==='en'?' min':' мин'):''))).addTo(map)});
+  var bb=[180,90,-180,-90];R.line.forEach(function(c){bb[0]=Math.min(bb[0],c[0]);bb[1]=Math.min(bb[1],c[1]);bb[2]=Math.max(bb[2],c[0]);bb[3]=Math.max(bb[3],c[1])});
+  map.setPadding({top:0,bottom:0,left:0,right:0});map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:80,bottom:Math.round(window.innerHeight*0.45),left:40,right:90},maxZoom:15,duration:600});
+  var ride=Math.round(R.time/60*1.3),tot=ride+R.stopMin,mn=lang==='en'?' min':' мин';
+  $('t-det').innerHTML='<b>'+t.h[lang]+'</b><br><b>≈ '+tot+mn+'</b> '+T.tr.total+' ('+ride+mn+' '+T.tr.ride+' + '+R.stopMin+mn+' '+T.tr.stops+') · '+fmtDist(R.dist)+' · '+(tot<=t.limit?'✅ '+T.tr.fits.replace('{p}',t.p[lang]):'⚠️ '+T.tr.over.replace('{p}',t.p[lang]))+
+   '<ol>'+t.wps.map(function(w){return '<li>'+WP[w[0]].n[lang]+(w[1]?' — '+w[1]+mn:'')+'</li>'}).join('')+'</ol><div style="margin-top:6px">'+t.d[lang]+' '+T.tr.fromBase+'</div>';
+  $('t-go-row').style.display='flex'},20)})}
+$('b-tours').onclick=showTours;$('t-back').onclick=showTours;
+$('t-x').onclick=function(){$('tsheet').classList.remove('show');document.body.classList.remove('tour');clearRoute();clearTour()};
+$('t-go').onclick=function(){unlockSpeech();var g=GRID;if(meLL&&g&&inGrid(g,cellOf(g,meLL)))startNav(false);else{hint(T.nav.onlyWater,4000);startNav(true)}};
+$('t-demo').onclick=function(){unlockSpeech();startNav(true)};
+function startNav(demo){if(!ROUTE)return;$('rsheet').classList.remove('show');$('tsheet').classList.remove('show');document.body.classList.add('navigating');routeMode=false;if(popup)popup.remove();
  NAV={R:ROUTE,idx:0,off:0,said:{},demo:demo,arrived:false,follow:true};voice=true;unlockSpeech();keepAwake(true);labels();$('navctl').classList.remove('free');say(T.nav.start,true);
  $('navtop').classList.add('show');$('navbot').classList.add('show');map.easeTo({center:ROUTE.dense[0].ll,zoom:16,duration:600});
  if(demo)runDemo();else{startLoc();if(meLL)navTick(meLL,lastSpd,null)}}
-function stopNav(){if(NAV&&NAV.timer)clearInterval(NAV.timer);NAV=null;document.body.classList.remove('navigating');$('navtop').classList.remove('show');$('navbot').classList.remove('show');
- map.easeTo({bearing:0,padding:{top:0,bottom:0,left:0,right:0},duration:500});$('rsheet').classList.add('show');routeMode=true}
+function stopNav(){var wasTour=NAV&&NAV.R&&NAV.R.tour;if(NAV&&NAV.timer)clearInterval(NAV.timer);NAV=null;document.body.classList.remove('navigating');$('navtop').classList.remove('show');$('navbot').classList.remove('show');
+ map.easeTo({bearing:0,padding:{top:0,bottom:0,left:0,right:0},duration:500});if(wasTour){$('tsheet').classList.add('show')}else{$('rsheet').classList.add('show');routeMode=true}}
 function navTick(ll,spd,heading){var N=NAV;if(!N)return;var D=N.R.dense,best=-1,bd=1e9,lo=Math.max(0,N.idx-30),hi=Math.min(D.length,N.idx+300);
  for(var k=lo;k<hi;k++){var dd=hav(ll,D[k].ll);if(dd<bd){bd=dd;best=k}}
  if(bd>120){for(k=0;k<D.length;k+=3){dd=hav(ll,D[k].ll);if(dd<bd){bd=dd;best=k}}}
  // off route: 3 fixes > 70 m away -> reroute from here
- if(bd>70&&!N.demo){N.off++;if(N.off>=3){N.off=0;var R2=computeRoute(ll,N.R.dest);if(R2){N.R=R2;N.idx=0;N.said={};drawRoute(R2);hint(T.nav.reroute,3000);say(T.nav.reroute)}return}}else N.off=0;
+ if(bd>70&&!N.demo){N.off++;if(N.off>=3){N.off=0;var R2=N.R.tour?tourRoute(ll,N.R.wps.filter(function(w,i){return N.R.legEnds[i]>D[best].d+50})):computeRoute(ll,N.R.dest);if(R2){N.R=R2;N.idx=0;N.said={};drawRoute(R2);hint(T.nav.reroute,3000);say(T.nav.reroute)}return}}else N.off=0;
  N.idx=best;var s=D[best].d,rem=N.R.dist-s,remT=Math.max(0,N.R.time-D[best].t);
  var e=null;for(var i=0;i<N.R.ev.length;i++){if(N.R.ev[i].d>s+5){e=N.R.ev[i];break}}
  if(!e||rem<35){if(!N.arrived){N.arrived=true;$('n-ic').textContent='🏁';$('n-d').textContent=T.nav.arrive;$('n-tx').textContent='';$('n-sub').textContent='';say(T.nav.arrive);setTimeout(stopNav,6000)}return}
@@ -424,7 +483,7 @@ map.on('dragstart',function(e){if(e.originalEvent)freeLook()});map.on('zoomstart
 $('n-ov').onclick=function(){if(!NAV)return;freeLook();map.setPadding({top:0,bottom:0,left:0,right:0});var bb=[180,90,-180,-90];NAV.R.line.forEach(function(c){bb[0]=Math.min(bb[0],c[0]);bb[1]=Math.min(bb[1],c[1]);bb[2]=Math.max(bb[2],c[0]);bb[3]=Math.max(bb[3],c[1])});
  map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:110,bottom:100,left:30,right:110},bearing:0,maxZoom:15,duration:700})};
 $('n-ce').onclick=function(){if(!NAV)return;NAV.follow=true;$('navctl').classList.remove('free');if(meLL)navTick(meLL,lastSpd,null)};
-$('b-route').onclick=function(){routeMode=true;document.body.classList.add('routing');$('rsheet').classList.add('show');$('hint').classList.remove('show');$('r-s').textContent=T.r.pick;updRoute()};
+$('b-route').onclick=function(){$('tsheet').classList.remove('show');document.body.classList.remove('tour');clearTour();routeMode=true;document.body.classList.add('routing');$('rsheet').classList.add('show');$('hint').classList.remove('show');$('r-s').textContent=T.r.pick;updRoute()};
 $('r-x').onclick=function(){routeMode=false;document.body.classList.remove('routing');$('rsheet').classList.remove('show');clearRoute()};
 $('r-from').onclick=function(){routeFrom=routeFrom==='me'?'base':'me';if(routeFrom==='me')startLoc();updRoute();if(lastRoute)planRoute(lastRoute)};
 $('r-ocean').onclick=function(){useOcean=!useOcean;updRoute();if(lastRoute)planRoute(lastRoute)};
@@ -432,7 +491,7 @@ $('r-ocean').onclick=function(){useOcean=!useOcean;updRoute();if(lastRoute)planR
 // dev/test hook: ?sim=lng,lat,heading,mph
 var sim=new URLSearchParams(location.search).get('sim');
 if(sim){var sv=sim.split(',').map(Number);map.once('idle',function(){setTimeout(function(){onPos({coords:{longitude:sv[0],latitude:sv[1],heading:sv[2]||0,speed:(sv[3]||0)/2.23694}})},800)})}
-window._rm={map:map,ruleAt:ruleAt,onPos:onPos,planRoute:planRoute,startNav:startNav,route:function(){return ROUTE},nav:function(){return NAV},zones:function(){return Z},setFrom:function(v){routeFrom=v}};
+window._rm={tours:TOURS,openTour:openTour,showTours:showTours,map:map,ruleAt:ruleAt,onPos:onPos,planRoute:planRoute,startNav:startNav,route:function(){return ROUTE},nav:function(){return NAV},zones:function(){return Z},setFrom:function(v){routeFrom=v}};
 labels();
 })();
 </script>
