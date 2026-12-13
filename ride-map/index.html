@@ -28,10 +28,13 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 .round{pointer-events:auto;width:48px;height:48px;border-radius:24px;border:1px solid var(--line);background:rgba(11,22,39,.94);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .round:active,.pill:active,.btn:active{transform:scale(.96)}
 /* floating action buttons (thumb zone, bottom right) */
-.fabs{position:fixed;right:calc(14px + var(--sar));bottom:calc(22px + var(--sab));z-index:5;display:flex;flex-direction:column;gap:12px}
+.fabs{position:fixed;right:calc(14px + var(--sar));bottom:calc(22px + var(--sab));z-index:5;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
 .fab{width:58px;height:58px;border-radius:29px;border:0;background:#fff;color:#0b1627;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .fab.on{background:var(--blue);color:#fff}
 .fab.route{background:var(--amber)}
+.fab.ext{width:auto;padding:0 18px 0 14px;gap:8px;font-size:16px;font-weight:800;justify-content:flex-start;align-self:flex-end}.fab.ext span{font-size:22px}
+.popping .fab.ext{display:none}
+.popgo{display:block;width:100%;margin-top:10px;min-height:46px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:800 16px -apple-system,Inter,sans-serif}
 /* status pill (bottom left): rule where I am + speed; only while location is on */
 .status{position:fixed;left:calc(14px + var(--sal));bottom:calc(22px + var(--sab));right:calc(86px + var(--sar));z-index:5;display:none;align-items:center;gap:10px;min-height:58px;padding:8px 14px 8px 8px;border-radius:29px;background:rgba(11,22,39,.95);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:360px}
 .status.show{display:flex}
@@ -105,8 +108,8 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 <div class="status" id="status"><div class="badge" id="st-b"></div><div class="t" id="st-t"></div><div class="spd"><span id="st-s">—</span><small id="st-u">mph</small></div></div>
 
 <div class="fabs">
- <button class="fab" id="b-tours" aria-label="Recommended routes">⭐</button>
- <button class="fab route" id="b-route" aria-label="Route">🧭</button>
+ <button class="fab ext" id="b-tours"><span>⭐</span><b id="l-tours"></b></button>
+ <button class="fab route ext" id="b-route"><span>🧭</span><b id="l-route"></b></button>
  <button class="fab" id="b-loc" aria-label="My location">◎</button>
 </div>
 
@@ -154,7 +157,7 @@ var L={
    no_entry:['NO','No entry','Do not enter'],motorboats_prohibited:['NO','No motorboats','Jet skis not allowed'],
    none:['OK','Open water','No FWC zone: reasonable safe speed'],gap:['?','No data','Gap in FWC data: go slow, follow the signs']},
   now:'Now',allYear:'All year',
-  hint:'Tap the water to see the rule there. ◎ shows where you are, 🧭 plans a route.',
+  hint:'Tap the water: you will see the speed rule there and a “🧭 Route here” button. ◎ shows where you are.',lbl:{route:'Route',tours:'Ready routes',go:'🧭 Route here'},ver:'Map version',
   winterNote:'Manatee season (Nov 15 – Apr 30): many channels are SLOW now. Green = you can go fast.',
   locOff:'Location is off. Allow it in the browser settings, or tap the map to see rules.',locFar:'You are outside the riding area — route starts from the base.',
   ride:{on:'🔊 Voice alerts: on',off:'🔈 Voice alerts: off'},lang:'🌐 English',rules_:'📘 Rules & cheat sheet',call:'📞 Call the base',
@@ -169,7 +172,7 @@ var L={
    no_entry:['НЕТ','Въезд запрещён','Сюда нельзя'],motorboats_prohibited:['НЕТ','Моторным нельзя','Гидроциклам нельзя'],
    none:['OK','Открытая вода','Зоны FWC нет: разумная безопасная скорость'],gap:['?','Нет данных','Пробел в данных FWC: медленно, смотрите на знаки']},
   now:'Сейчас',allYear:'Круглый год',
-  hint:'Нажмите на воду — увидите правило в этом месте. ◎ — где я, 🧭 — маршрут.',
+  hint:'Нажмите на воду — увидите правило скорости и кнопку «🧭 Маршрут сюда». ◎ — где я.',lbl:{route:'Маршрут',tours:'Готовые маршруты',go:'🧭 Маршрут сюда'},ver:'Версия карты',
   winterNote:'Сезон ламантинов (15.11 – 30.04): многие каналы сейчас SLOW. Зелёное — где можно быстро.',
   locOff:'Геолокация выключена. Разрешите её в настройках браузера или нажимайте на карту.',locFar:'Вы вне зоны катания — маршрут от базы.',
   ride:{on:'🔊 Голосовые подсказки: вкл',off:'🔈 Голосовые подсказки: выкл'},lang:'🌐 Русский',rules_:'📘 Правила и шпаргалка',call:'📞 Позвонить на базу',
@@ -184,7 +187,7 @@ var L={
    no_entry:['NO','Prohibido entrar','No entre'],motorboats_prohibited:['NO','Sin motores','Motos acuáticas no permitidas'],
    none:['OK','Agua abierta','Sin zona FWC: velocidad razonable y segura'],gap:['?','Sin datos','Hueco en datos FWC: vaya lento, siga las señales']},
   now:'Ahora',allYear:'Todo el año',
-  hint:'Toque el agua para ver la regla. ◎ muestra dónde está, 🧭 traza una ruta.',
+  hint:'Toque el agua: verá la regla de velocidad y el botón «🧭 Ruta hasta aquí». ◎ muestra dónde está.',lbl:{route:'Ruta',tours:'Rutas listas',go:'🧭 Ruta hasta aquí'},ver:'Versión del mapa',
   winterNote:'Temporada de manatíes (15 nov – 30 abr): muchos canales son SLOW. Verde = puede ir rápido.',
   locOff:'Ubicación desactivada. Permítala en el navegador o toque el mapa.',locFar:'Está fuera del área — la ruta sale de la base.',
   ride:{on:'🔊 Avisos de voz: sí',off:'🔈 Avisos de voz: no'},lang:'🌐 Español',rules_:'📘 Reglas y guía',call:'📞 Llamar a la base',
@@ -196,6 +199,7 @@ var L={
 var COL={swim:'#dc2626',bridge:'#a855f7','35mph':'#15803d','30mph':'#22c55e',none:'#86efac',slow:'#fbbf24',idle:'#f97316',no_entry:'#ef4444',motorboats_prohibited:'#ef4444',gap:'#94a3b8'};
 var RANK={swim:7,no_entry:6,motorboats_prohibited:5,idle:4,slow:3,'30mph':2,'35mph':1,gap:0.5,none:0};
 var LIMIT={'35mph':35,'30mph':30};
+var APPVER='2026-12-12';
 var BASE=[-80.13749,25.86918]; // 1571 Stillwater Dr, Miami Beach (our dock)
 var lang;try{lang=localStorage.getItem('rm_lang')}catch(e){}lang=lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 var T=L[lang],Z=[],MD=null,me=null,meLL=null,follow=false,watch=null,voice=false,lastRule=null,pend=null,pendN=0,lastAhead='',lastSpeak=0,wake=null;
@@ -240,7 +244,7 @@ $('hint-x').onclick=function(){$('hint').classList.remove('show');try{localStora
 // ---- texts
 function labels(){T=L[lang];document.documentElement.lang=lang;var w=inWinter(today());$('b-season').textContent=w?T.season.w:T.season.s;$('b-season').classList.toggle('on',!!MD);
  $('m-season').textContent=(w?T.season.s:T.season.w)+' ⇄';$('m-ride').textContent=voice?T.ride.on:T.ride.off;$('m-lang').textContent=T.lang+' ⇄';
- $('m-rules').textContent=T.rules_;$('m-rules').href=(lang==='en'?'':'/'+lang)+'/boater-safety/#guide';$('m-call').textContent=T.call;$('m-about').textContent=T.about;$('m-close').textContent=T.close;$('m-brief').textContent=T.br.menu;$('b-prev').textContent=T.br.prev;$('b-map').textContent=T.br.map;$('m-tours').textContent='⭐ '+T.tr.h;
+ $('m-rules').textContent=T.rules_;$('m-rules').href=(lang==='en'?'':'/'+lang)+'/boater-safety/#guide';$('m-call').textContent=T.call;$('m-about').textContent=T.about+' · '+T.ver+' '+APPVER;$('l-route').textContent=T.lbl.route;$('l-tours').textContent=T.lbl.tours;$('m-close').textContent=T.close;$('m-brief').textContent=T.br.menu;$('b-prev').textContent=T.br.prev;$('b-map').textContent=T.br.map;$('m-tours').textContent='⭐ '+T.tr.h;
  var lg=T.lg;$('legend').innerHTML=[['#15803d',lg.fast],['#86efac',lg.open],['#fbbf24',lg.slow],['#f97316',lg.idle],['#ef4444',lg.no],['#94a3b8',lg.gap]].map(function(x){return '<div><i style="background:'+x[0]+'"></i>'+x[1]+'</div>'}).join('')+'<div><i style="border:2px dashed #15803d"></i>'+lg.later+'</div><div><i style="background:#a855f7"></i>'+T.nav.bridge+'</div><div><i style="background:#dc2626;opacity:.7"></i>'+T.rules.swim[1]+'</div><div><i style="background:#dc2626"></i>'+T.nav.blocked.replace(' {c} м','').replace(' {c} m','')+'</div>';
  $('r-h').textContent=T.r.h;$('r-go').textContent=T.nav.go;$('r-demo').textContent=T.nav.demo;$('n-stop').textContent=T.nav.stop;$('t-h').textContent=T.tr.h;$('t-back').textContent=T.tr.back;$('t-go').textContent=T.nav.go;$('t-demo').textContent=T.nav.demo;$('st-u').textContent=T.mph;$('n-u').textContent=T.mph;$('n-ov').textContent='🗺 '+T.nav.overview;$('n-ce').textContent='◎ '+T.nav.center;updRoute();if(lastRule)status(lastRule.rule,lastRule.zone,lastSpd)}
 
@@ -284,8 +288,12 @@ function bridgeText(f){var p=f.properties,c=p.clear_m!=null?String(p.clear_m).re
 var popup=null;
 function popupHTML(lng,lat){var bf=bridgeAt(lng,lat);if(bf)return '<h4 style="color:'+(bf.properties.status==='blocked'?'#ef4444':'#c084fc')+'">'+(bf.properties.name||T.rules.bridge[1].split(' —')[0])+'</h4><div>'+bridgeText(bf)+'</div><div class="z">NOAA ENC</div>';var r=ruleAt(lng,lat),R=T.rules[r.rule];
  return '<h4 style="color:'+(r.rule==='none'?'#86efac':COL[r.rule])+'">'+R[1]+'</h4><div>'+R[2]+'</div>'+(r.zone?'<div class="p">'+periodHTML(r.zone)+'</div><div class="z">'+r.zone.label.slice(0,90)+'</div>':'')}
-map.on('click',function(e){var ll=e.lngLat;if(routeMode){planRoute([ll.lng,ll.lat]);return}
- if(popup)popup.remove();popup=new maplibregl.Popup({maxWidth:'290px',offset:10}).setLngLat(ll).setHTML(popupHTML(ll.lng,ll.lat)).addTo(map);$('hint').classList.remove('show')});
+function routeTo(dest){if(NAV)return;$('tsheet').classList.remove('show');document.body.classList.remove('tour');clearTour();routeMode=true;document.body.classList.add('routing');$('rsheet').classList.add('show');$('hint').classList.remove('show');planRoute(dest)}
+map.on('click',function(e){var ll=e.lngLat;if(routeMode){planRoute([ll.lng,ll.lat]);return}if(NAV)return;
+ if(popup)popup.remove();var r0=ruleAt(ll.lng,ll.lat),canGo=r0.rule!=='swim'&&r0.rule!=='no_entry'&&r0.rule!=='motorboats_prohibited';
+ popup=new maplibregl.Popup({maxWidth:'290px',offset:12,anchor:'bottom'}).setLngLat(ll).setHTML(popupHTML(ll.lng,ll.lat)+(canGo?'<button class="popgo" id="popgo">'+T.lbl.go+'</button>':'')).addTo(map);$('hint').classList.remove('show');
+ document.body.classList.add('popping');popup.on('close',function(){document.body.classList.remove('popping')});map.easeTo({center:ll,offset:[0,Math.round(window.innerHeight*0.18)],duration:350});
+ var b=document.getElementById('popgo');if(b)b.onclick=function(){var d=[ll.lng,ll.lat];if(popup)popup.remove();routeTo(d)}});
 map.on('dragstart',function(){if(follow){follow=false;$('b-loc').classList.remove('on')}});
 
 // ---- my location
