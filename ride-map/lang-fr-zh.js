@@ -22,7 +22,7 @@ fr:{
  ocean:'Océan Atlantique',
  how:{close:'Compris',call:'📞 Nous appeler',
   flip:{menu:'🎬 Retourner un jet-ski',open:'🎬 Vidéo : le remettre à l’endroit',h:'Le jet-ski s’est retourné',warn:'Les personnes d’abord : tout le monde est-il à la surface et tout près ? Blessé ou disparu — appelez le 911.',
-   note:'Vidéo créée avec l’IA : elle montre l’ordre des gestes. Vérifiez le sens sur l’autocollant à l’arrière du jet-ski ; en cas de doute, appelez-nous.',
+   note:'Vidéo créée avec l’IA : elle montre l’ordre des gestes. Le sens, vers la droite, est celui de l’autocollant Sea-Doo à l’arrière.',
    s:[['Restez calme','Le gilet vous porte, le moteur est coupé. Vérifiez que la clé est retirée.'],['On tourne vers la DROITE ↻','Regardez-le de derrière et tournez dans le sens des aiguilles d’une montre. Pas vers la gauche : l’eau peut entrer dans le moteur.'],['Mains sur la grille','Passez du côté droit et saisissez à deux mains la grille métallique sous la coque.'],['Pieds sur le rebord, poids en arrière','Bras tendus, penchez-vous en arrière de tout votre poids. Quand il bascule, lâchez et écartez-vous.'],['Remontez par l’arrière','Bien au milieu, le passager après vous. Clé en place, cordon attaché à vous.'],['Plus de 5 minutes à l’envers ?','Ne démarrez pas. Appelez-nous.']]},
   weed:{menu:'🌿 Algues dans la turbine',open:'🎬 Vidéo : enlever les algues',h:'Algues dans la turbine',warn:'Eau profonde, courant ou bateaux tout près : restez à bord et appelez-nous.',
    note:'Vidéo créée avec l’IA : elle montre l’ordre des gestes. Moteur coupé et clé retirée jusqu’à la fin.',
@@ -45,7 +45,7 @@ fr:{
   ['Si vous tombez ou chavirez',['Le cordon coupe le moteur. Nagez vers l’arrière.','On retourne vers la DROITE, dans le sens des aiguilles d’une montre vu de derrière : côté droit, mains sur la grille, pieds sur le rebord, tout le poids en arrière.','Remontez par l’arrière, au milieu. Clé en place, cordon sur vous, démarrez.','Plus de 5 minutes à l’envers : ne démarrez pas, appelez la base.','Passager à l’eau : gardez-le à l’œil, approchez lentement, coupez le moteur près de lui.']],
   ['Algues dans la turbine',['Le signe : le jet-ski n’avance presque plus.','Coupez le moteur et retirez la clé.','Descendez dans l’eau, gilet attaché.','Sous la coque, trouvez la grille métallique et retirez toutes les algues.','Eau profonde, courant ou bateaux tout près : restez à bord et appelez la base.']],
   ['Panne, accident, météo',['Moteur arrêté : vérifiez le cordon, puis appelez la base : +1 (786) 863-1721 (bouton dans le menu).','Danger de mort : 911 ou canal VHF 16.','Collision ou blessé : arrêtez-vous, aidez, appelez-nous. Ne partez jamais.','Orage, tonnerre ou vent soudain : retour immédiat au quai.']],
-  ['Si la police vous arrête',['Ralentissez, arrêtez-vous et suivez les consignes de l’agent.','Le conducteur doit avoir une pièce d’identité avec photo. L’original de préférence ; sinon, montrez une photo sur le téléphone, mais l’agent peut la refuser.','Né le 01/01/1988 ou après : montrez aussi votre boater card ou le certificat temporaire.','L’immatriculation (registration) du jet-ski est dans la boîte à gants.','Ils peuvent vérifier les sifflets des gilets et l’état de l’extincteur. L’instructeur vous montre où il se trouve sur votre jet-ski avant le départ.']],
+  ['Si la police vous arrête',['Ralentissez, arrêtez-vous et suivez les consignes de l’agent.','Le conducteur doit avoir une pièce d’identité avec photo. L’original de préférence ; sinon, montrez une photo sur le téléphone, mais l’agent peut la refuser.','Né le 01/01/1988 ou après : montrez aussi votre boater card ou le certificat temporaire.','L’immatriculation (registration) du jet-ski est dans la boîte à gants.','Ils peuvent vérifier les sifflets des gilets et l’état de l’extincteur. Il est dans le grand coffre avant.','GTX : appuyez sur les deux boutons sous le guidon et soulevez le guidon ; l’extincteur est à l’intérieur du couvercle.','GTR : appuyez sur le bouton central et soulevez le couvercle ; l’extincteur est au fond. N’ouvrez que moteur coupé.']],
   ['Votre itinéraire et le retour',['Choisissez un circuit avec ⭐ : le navigateur vous guide à la voix par les chenaux.','Soyez de retour 10 minutes avant la fin.','Approchez du quai au ralenti, loin des personnes dans l’eau.','Avant de partir : un petit essai près du quai sous l’œil de l’instructeur.']]]},
 zh:{
  L:{br:{menu:'📋 出发前说明',step:'第 {i} 步，共 {n} 步',prev:'‹ 返回',next:'下一步 ›',done:'完成 ✓',map:'🗺 在地图上看',law:'佛罗里达州法律（s. 327.54）要求租赁前进行说明：驾驶操作、避让规则、当地危险与禁区、紧急处理。',fin:'说明完成，祝您玩得开心！下面是推荐路线。'},
@@ -69,7 +69,7 @@ zh:{
  ocean:'大西洋',
  how:{close:'明白了',call:'📞 联系我们',
   flip:{menu:'🎬 摩托艇翻了怎么办',open:'🎬 视频：怎样翻正摩托艇',h:'摩托艇翻了',warn:'先看人：大家都浮在水面、都在附近吗？有人受伤或失踪，请拨打 911。',
-   note:'视频由 AI 制作，用于演示步骤。请核对艇尾贴纸上的方向；如有疑问，请联系我们。',
+   note:'视频由 AI 制作，用于演示步骤。向右翻，与艇尾 Sea-Doo 贴纸上的方向一致。',
    s:[['别慌','救生衣会托住您，发动机已停。确认钥匙已拔掉。'],['向右翻 ↻','从艇尾看，顺时针翻转。不要向左翻，否则水可能进入发动机。'],['双手抓住格栅','游到右侧，双手抓住船底的金属格栅。'],['脚踩防撞边，身体后仰','手臂伸直，用全身重量向后仰。艇翻过来时松手并离开。'],['从艇尾爬上去','从正中间上，乘客在您之后。插回钥匙，把安全绳扣在身上。'],['翻了超过 5 分钟？','不要启动，请联系我们。']]},
   weed:{menu:'🌿 喷泵卡了水草',open:'🎬 视频：怎样清除水草',h:'喷泵卡了水草',warn:'水深、有水流或附近有船：请留在艇上，联系我们。',
    note:'视频由 AI 制作，用于演示步骤。全程保持熄火，钥匙拔掉。',
@@ -92,5 +92,5 @@ zh:{
   ['落水或翻艇',['安全绳会让发动机熄火。游到艇尾。','向右翻，从艇尾看是顺时针：在右侧，双手抓住船底格栅，脚踩防撞边，用全身重量向后仰。','从艇尾正中间爬上去。插回钥匙，系好安全绳，再启动。','翻了超过 5 分钟：不要启动，联系码头。','乘客落水：盯住他，慢慢靠近，到旁边就熄火。']],
   ['喷泵卡了水草',['表现：摩托艇几乎不走了。','熄火，拔掉钥匙。','扣好救生衣，跳进水里。','在船底找到金属格栅，把水草全部拉出来。','水深、有水流或附近有船：留在艇上，联系码头。']],
   ['故障、事故、天气',['熄火了：先检查安全绳，再打电话给码头：+1 (786) 863-1721（地图菜单里有按钮）。','有生命危险：拨打 911 或用 VHF 16 频道。','碰撞或受伤：停下、救助、联系我们，绝不能离开现场。','雷雨或突然起大风：立即返回码头。']],
-  ['遇到警察检查',['减速、停下，按警官的要求做。','驾驶者须带有照片的证件。最好带原件；没有的话，可出示手机里的证件照片，但警官可能不接受。','1988 年 1 月 1 日或以后出生者：还要出示 boater card 或临时证书。','摩托艇的登记证（registration）在储物箱里。','警官可能检查救生衣上的哨子和灭火器的状态。出发前，教练会告诉您灭火器在艇上的位置。']],
+  ['遇到警察检查',['减速、停下，按警官的要求做。','驾驶者须带有照片的证件。最好带原件；没有的话，可出示手机里的证件照片，但警官可能不接受。','1988 年 1 月 1 日或以后出生者：还要出示 boater card 或临时证书。','摩托艇的登记证（registration）在储物箱里。','警官可能检查救生衣上的哨子和灭火器的状态。灭火器在前部大储物箱里。','GTX：按下车把下方的两个按钮，抬起车把，灭火器在箱盖内侧。','GTR：按下中间的按钮，掀开箱盖，灭火器在箱底。只能在熄火后打开。']],
   ['您的路线和返回',['点 ⭐ 选择路线，导航会用语音带您走航道。','请在时间结束前 10 分钟返回。','怠速靠近码头，远离水中的人。','出发前：在教练看护下，先在码头旁试骑一圈。']]]}};
