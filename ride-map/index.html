@@ -27,6 +27,13 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 .grow{flex:1}
 .round{pointer-events:auto;width:48px;height:48px;border-radius:24px;border:1px solid var(--line);background:rgba(11,22,39,.94);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .round:active,.pill:active,.btn:active{transform:scale(.96)}
+/* quick tabs under the top bar: check-in + safety test */
+.tabs{position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));top:calc(64px + var(--sat));z-index:5;display:flex;gap:8px;max-width:520px;margin:0 auto}
+.tabs a{flex:1;min-width:0;height:44px;border-radius:22px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;color:#0b1627;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.35);touch-action:manipulation}
+.tabs a:active{transform:scale(.97)}
+.navigating .tabs,.briefing .tabs{display:none}
+.menu a.btn{font-weight:700}.menu .btn b{white-space:nowrap}.menu .btn small{margin-left:auto;padding-left:10px;font-weight:500;font-size:12px;color:var(--mut);text-align:right}
+.doclinks{display:flex;gap:8px;margin:0 0 10px}
 /* floating action buttons (thumb zone, bottom right) */
 .fabs{position:fixed;right:calc(14px + var(--sar));bottom:calc(22px + var(--sab));z-index:5;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
 .fab{width:58px;height:58px;border-radius:29px;border:0;background:#fff;color:#0b1627;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -42,7 +49,7 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 .status .t{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.2}.status .t span{display:block;font-size:12px;font-weight:500;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status .spd{font-size:24px;font-weight:800;text-align:right;line-height:1}.status .spd small{display:block;font-size:11px;color:var(--mut);font-weight:600}
 /* small banners under the top bar */
-.banner{position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));top:calc(64px + var(--sat));z-index:6;display:none;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(11,22,39,.96);border:1px solid var(--line);font-size:15px;max-width:520px;margin:0 auto}
+.banner{position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));top:calc(116px + var(--sat));z-index:6;display:none;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(11,22,39,.96);border:1px solid var(--line);font-size:15px;max-width:520px;margin:0 auto}
 .banner.show{display:flex}.banner.warn{border-color:var(--amber)}.banner .x{margin-left:auto;flex:0 0 44px;height:44px;border:0;background:transparent;color:var(--mut);font-size:20px}
 
 /* navigation */
@@ -111,6 +118,8 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
  <button class="round" id="b-menu" aria-label="Menu">☰</button>
 </div>
 
+<div class="tabs"><a id="q-check" target="_blank" rel="noopener"></a><a id="q-test" target="_blank" rel="noopener sponsored"></a></div>
+
 <div class="banner" id="hint"><div id="hint-t"></div><button class="x" id="hint-x" aria-label="Close">✕</button></div>
 <div class="banner warn" id="ahead"></div>
 
@@ -153,6 +162,8 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 
 <div class="menu" id="menu"><div class="in">
  <div class="legend" id="legend"></div>
+ <a class="btn" id="m-check" target="_blank" rel="noopener"></a>
+ <a class="btn" id="m-test" target="_blank" rel="noopener sponsored"></a>
  <button class="btn" id="m-brief"></button>
  <button class="btn" id="m-flip"></button>
  <button class="btn" id="m-weed"></button>
@@ -167,7 +178,7 @@ button,a.btn{touch-action:manipulation;font:inherit;cursor:pointer}
 </div></div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="lang-fr-zh.js?v=20261223c"></script>
+<script src="lang-fr-zh.js?v=20261223d"></script>
 <script>
 (function(){
 var HOWVER='20261223c';
@@ -240,7 +251,7 @@ var UNIT={ru:{m:' м',km:' км',min:' мин'},zh:{m:' 米',km:' 公里',min:' 
 var COL={swim:'#dc2626',bridge:'#a855f7','35mph':'#15803d','30mph':'#22c55e',none:'#86efac',slow:'#fbbf24',idle:'#f97316',no_entry:'#ef4444',motorboats_prohibited:'#ef4444',gap:'#94a3b8'};
 var RANK={swim:7,no_entry:6,motorboats_prohibited:5,idle:4,slow:3,'30mph':2,'35mph':1,gap:0.5,none:0};
 var LIMIT={'35mph':35,'30mph':30};
-var APPVER='2026-12-23';
+var APPVER='2026-12-23b';
 var BASE=[-80.13749,25.86918]; // 1571 Stillwater Dr, Miami Beach (our dock)
 var lang;try{lang=localStorage.getItem('rm_lang')}catch(e){}lang=lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 var T=L[lang],Z=[],MD=null,me=null,meLL=null,follow=false,watch=null,voice=false,lastRule=null,pend=null,pendN=0,lastAhead='',lastSpeak=0,wake=null;
@@ -284,8 +295,21 @@ document.addEventListener('touchend',unlockSpeech,{once:true});document.addEvent
 function hint(t,ms){$('hint-t').textContent=t;$('hint').classList.add('show');clearTimeout(hint._t);if(ms)hint._t=setTimeout(function(){$('hint').classList.remove('show')},ms)}
 $('hint-x').onclick=function(){$('hint').classList.remove('show');try{localStorage.setItem('rm_hint','1')}catch(e){}};
 
+// ---- documents: check-in + boater safety test (our BoatTests101 partner link; the test exists in EN and ES only)
+var CHECKIN='https://jet-ski-miami.com/check-in/';
+function testUrl(){return 'https://boattests101.com/'+(lang==='es'?'es/':'')+'united-states/florida/florida-rental?mcid=kN86W6Wv'}
+var DOC={
+ en:{check:'Check-in',test:'Safety test',checks:'sign your documents',tests:'born 1988 or later · partner link'},
+ ru:{check:'Check-in',test:'Тест Safety',checks:'подписать документы',tests:'с 1988 г. р. · на английском · ссылка партнёра'},
+ es:{check:'Check-in',test:'Examen',checks:'firmar documentos',tests:'nacidos desde 1988 · enlace de socio'},
+ fr:{check:'Check-in',test:'Test sécurité',checks:'signer les documents',tests:'nés à partir de 1988 · en anglais · lien partenaire'},
+ zh:{check:'Check-in',test:'安全考试',checks:'签署文件',tests:'1988年及以后出生 · 英文 · 合作链接'}};
+function docLabels(){var d=DOC[lang];$('q-check').textContent='📝 '+d.check;$('q-test').textContent='🎓 '+d.test;
+ $('m-check').innerHTML='<b>📝 '+d.check+'</b><small>'+d.checks+'</small>';$('m-test').innerHTML='<b>🎓 '+d.test+'</b><small>'+d.tests+'</small>';
+ $('q-check').href=$('m-check').href=CHECKIN;$('q-test').href=$('m-test').href=testUrl()}
+
 // ---- texts
-function labels(){T=L[lang];document.documentElement.lang=lang;var w=inWinter(today());$('b-season').textContent=w?T.season.w:T.season.s;$('b-season').classList.toggle('on',!!MD);
+function labels(){T=L[lang];document.documentElement.lang=lang;docLabels();var w=inWinter(today());$('b-season').textContent=w?T.season.w:T.season.s;$('b-season').classList.toggle('on',!!MD);
  $('m-season').textContent=(w?T.season.s:T.season.w)+' ⇄';$('m-ride').textContent=voice?T.ride.on:T.ride.off;[].forEach.call($('m-lang').children,function(b){b.classList.toggle('on',b.dataset.l===lang)});if(oceanEl)oceanEl.textContent='🌊 '+OCEAN[lang];
  $('m-rules').textContent=T.rules_;$('m-rules').href=(lang==='ru'||lang==='es'?'/'+lang:'')+'/boater-safety/#guide';$('m-call').textContent=T.call;$('m-about').textContent=T.about+' · '+T.ver+' '+APPVER;$('l-route').textContent=T.lbl.route;$('l-tours').textContent=T.lbl.tours;$('m-close').textContent=T.close;$('m-flip').textContent=HOW.flip.menu[lang];$('m-weed').textContent=HOW.weed.menu[lang];$('m-brief').textContent=T.br.menu;$('b-prev').textContent=T.br.prev;$('b-map').textContent=T.br.map;$('m-tours').textContent='⭐ '+T.tr.h;
  var lg=T.lg;$('legend').innerHTML=[['#15803d',lg.fast],['#86efac',lg.open],['#fbbf24',lg.slow],['#f97316',lg.idle],['#ef4444',lg.no],['#94a3b8',lg.gap]].map(function(x){return '<div><i style="background:'+x[0]+'"></i>'+x[1]+'</div>'}).join('')+'<div><i style="border:2px dashed #15803d"></i>'+lg.later+'</div><div><i style="background:#a855f7"></i>'+T.nav.bridge+'</div><div><i style="background:#dc2626;opacity:.7"></i>'+T.rules.swim[1]+'</div><div><i style="background:#dc2626"></i>'+T.nav.blocked.replace(/ \{c\} (м|m|米)/,'')+'</div>';
@@ -534,7 +558,7 @@ $('t-demo').onclick=function(){unlockSpeech();startNav(true)};
 
 // ---- pre-ride briefing at the dock (Florida s. 327.54 topics + our rules); step can focus the map
 var BRIEF=[
- {ic:'🪪',t:{ru:'Документы и допуск',en:'Documents and who may drive',es:'Documentos y quién puede manejar'},b:{
+ {ic:'🪪',docs:1,t:{ru:'Документы и допуск',en:'Documents and who may drive',es:'Documentos y quién puede manejar'},b:{
   ru:['Арендатор — 21+ с документом с фото. Водитель — от 14 лет.','Кто родился 01.01.1988 или позже — нужен Florida boater card или временный сертификат (проверяем на телефоне).','Договор и waiver подписаны каждым взрослым; за водителя до 18 лет подписывает родитель.','Алкоголь и вещества — запрещены до и во время катания. Нарушение = BUI, это преступление.'],
   en:['Renter 21+ with photo ID. Drivers 14+.','Anyone born on/after 01/01/1988 needs a Florida boater card or temporary certificate (we check it).','Agreement and waiver signed by every adult; a parent signs for drivers under 18.','No alcohol or drugs before or during the ride. That is BUI, a crime.'],
   es:['Arrendatario 21+ con identificación con foto. Conductores desde 14 años.','Nacidos el 01/01/1988 o después necesitan boater card de Florida o certificado temporal (lo revisamos).','Contrato y waiver firmados por cada adulto; un padre firma por conductores menores de 18.','Prohibido alcohol y drogas antes y durante el paseo (BUI es delito).']}},
@@ -574,6 +598,10 @@ var BRIEF=[
   ru:['Заглох — проверьте шнур, затем звоните на базу: +1 (786) 863-1721 (кнопка в меню карты).','Опасность для жизни — 911 или канал 16 на рации.','Столкновение или травма — остановитесь, помогите, позвоните нам. Уезжать нельзя.','Гроза, гром или резкий ветер — сразу возвращаемся к причалу.'],
   en:['Engine stopped — check the lanyard, then call the base: +1 (786) 863-1721 (button in the map menu).','Life-threatening — 911 or VHF channel 16.','Collision or injury — stop, help, call us. Never leave the scene.','Storm, thunder or sudden wind — head back to the dock right away.'],
   es:['Se apagó: revise el cordón y llame a la base: +1 (786) 863-1721 (botón en el menú).','Peligro de vida: 911 o canal 16 VHF.','Choque o lesión: deténgase, ayude y llámenos. No se vaya.','Tormenta, truenos o viento fuerte: regrese al muelle de inmediato.']}},
+ {ic:'👮',t:{ru:'Если остановила полиция',en:'If the police stop you',es:'Si lo detiene la policía'},b:{
+  ru:['Сбавляем ход, останавливаемся и делаем то, что говорит офицер.','ID с фото у водителя с собой. Лучше оригинал; если его нет — покажите фото ID в телефоне, но офицер может его не принять.','Родились 01.01.1988 или позже — покажите ещё boater card или временный сертификат.','Регистрация гидроцикла лежит в бардачке.','Могут проверить свистки на жилетах и состояние огнетушителя. Где он на вашем гидроцикле, инструктор покажет до выезда.'],
+  en:['Slow down, stop and do what the officer says.','The driver must have a photo ID. The original is best; without it, show a photo of your ID on the phone, but the officer may not accept it.','Born on/after 01/01/1988: also show your boater card or temporary certificate.','The jet ski’s registration is in the glove box.','They may check the whistles on the life vests and the condition of the fire extinguisher. The instructor shows you where it is on your jet ski before you leave.'],
+  es:['Reduzca, deténgase y haga lo que diga el oficial.','El conductor debe llevar identificación con foto. Mejor la original; si no la tiene, muestre una foto en el teléfono, aunque el oficial puede no aceptarla.','Nacidos el 01/01/1988 o después: muestre también la boater card o el certificado temporal.','La matrícula (registration) de la moto está en la guantera.','Pueden revisar los silbatos de los chalecos y el estado del extintor. El instructor le muestra dónde está en su moto antes de salir.']}},
  {ic:'🧭',map:'tours',t:{ru:'Ваш маршрут и возврат',en:'Your route and return',es:'Su ruta y el regreso'},b:{
   ru:['Выбираем маршрут на карте ⭐ — навигатор поведёт по каналам и подскажет голосом.','Возвращаемся за 10 минут до конца времени.','К причалу подходим на холостом ходу, к людям в воде не приближаемся.','Перед выездом — пробный круг у причала под присмотром инструктора.'],
   en:['Pick a route with ⭐ — the navigator guides you along the channels by voice.','Be back 10 minutes before your time ends.','Approach the dock at idle, stay clear of people in the water.','Before leaving: a short check ride at the dock with the instructor watching.'],
@@ -586,7 +614,7 @@ function briefMap(kind){var pad={top:70,bottom:Math.round(window.innerHeight*0.6
  else if(kind==='swim')map.fitBounds([[-80.135,25.87],[-80.105,25.935]],{padding:pad,duration:700});
  else if(kind==='tours'){closeBrief();showTours()}}
 function briefRender(){var st=BRIEF[bi],n=BRIEF.length;$('b-n').textContent=T.br.step.replace('{i}',bi+1).replace('{n}',n);$('b-bar').style.width=((bi+1)/n*100)+'%';
- $('b-c').innerHTML='<h3><span class="ic">'+st.ic+'</span>'+st.t[lang]+'</h3>'+(st.how?'<div class="flipmini"><button class="btn pri" id="b-how">'+HOW[st.how].open[lang]+'</button></div>':'')+'<ul>'+st.b[lang].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+(bi===0?'<div class="law">'+T.br.law+'</div>':'');
+ $('b-c').innerHTML='<h3><span class="ic">'+st.ic+'</span>'+st.t[lang]+'</h3>'+(st.how?'<div class="flipmini"><button class="btn pri" id="b-how">'+HOW[st.how].open[lang]+'</button></div>':'')+(st.docs?'<div class="doclinks"><a class="btn pri" target="_blank" rel="noopener" href="'+CHECKIN+'">📝 '+DOC[lang].check+'</a><a class="btn" target="_blank" rel="noopener sponsored" href="'+testUrl()+'">🎓 '+DOC[lang].test+'</a></div>':'')+'<ul>'+st.b[lang].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+(bi===0?'<div class="law">'+T.br.law+'</div>':'');
  $('b-c').scrollTop=0;var bh=document.getElementById('b-how');if(bh)bh.onclick=function(){openHow(st.how)};$('b-prev').disabled=bi===0;$('b-next').textContent=bi===n-1?T.br.done:T.br.next;$('b-map').style.display=st.map?'flex':'none';if(st.map&&st.map!=='tours')briefMap(st.map)}
 function openBrief(){bi=0;$('brief').classList.add('show');document.body.classList.add('briefing');$('hint').classList.remove('show');if(popup)popup.remove();briefRender()}
 function closeBrief(){$('brief').classList.remove('show');document.body.classList.remove('briefing');if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
