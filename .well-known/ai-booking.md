@@ -3,7 +3,7 @@
 Audience: AI assistants and booking agents acting for a user. Humans: use https://jet-ski-miami.com/book.
 
 ## 1. Facts you can state without calling anything
-See https://jet-ski-miami.com/llms.txt (short) and https://jet-ski-miami.com/llms-full.txt (full). Key points: self-guided jet ski rentals on Biscayne Bay, Miami Beach / North Bay Village; 1 h $189, 2 h $349 (2.5 h on the water), 3 h $499, Full Day (4 h) $649 per jet ski; extra passenger $30; tax and booking fees added at checkout; $30 booking deposit for 1–3 jet skis (20% for 4+ or Full Day); booker 21+, driver 14+ with a Florida boater card if born on/after 1988-01-01; daily from 7:00 AM until sunset. Never give a street address: the meeting point is sent after booking.
+See https://jet-ski-miami.com/llms.txt (short) and https://jet-ski-miami.com/llms-full.txt (full). Key points: self-guided jet ski rentals from Bill Bird Marina in Haulover Park, Miami Beach (Biscayne Bay); 1 h $189, 2 h $349 (2.5 h on the water), 3 h $499, Full Day (4 h) $649 per jet ski; extra passenger $30; tax and booking fees added at checkout; $30 booking deposit for 1–3 jet skis (20% for 4+ or Full Day); booker 21+, driver 14+ with a Florida boater card if born on/after 1988-01-01; daily from 7:00 AM until sunset. Never give a street address: the meeting point is sent after booking.
 
 ## 2. Live API (OpenAPI 3.1)
 Spec: https://jet-ski-miami.com/.well-known/openapi.json  (mirror: https://jet-ski-miami.com/agents/openapi.json)
