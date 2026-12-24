@@ -1,13 +1,13 @@
 # Jet Ski Miami 7 — Full AI Brief (updated 2026-10-13)
 
-> Self-guided jet ski rentals from Bill Bird Marina in Haulover Park, Miami Beach, Florida, on Biscayne Bay. All-inclusive hourly pricing from $189, $30 booking deposit, 5.0 Google rating.
+> Self-guided jet ski rentals in Miami Beach, Florida, on Biscayne Bay. All-inclusive hourly pricing from $189, $30 booking deposit, 5.0 Google rating.
 
 ## Business
 Jet Ski Miami 7 (legal entity: Gonchar Group LLC, founded 2022) rents Yamaha and Sea-Doo jet skis and a 28 ft Bennington pontoon boat on Biscayne Bay. Every rental is self-guided: after a safety briefing you ride your own route inside a large GPS-monitored riding zone — no forced tours, no instructor riding behind you. Jet skis automatically slow down in no-wake zones, so you cannot get a speeding ticket.
 
 ## Location & service area
-- Base: Bill Bird Marina in Haulover Park, 10800 Collins Ave, Miami Beach, FL 33154 (Biscayne Bay side of the park, next to Haulover Inlet and the Haulover sandbar). About 5 minutes by car from Bal Harbour and Surfside, 10 from Sunny Isles Beach, 15 from Aventura, 20 from South Beach, 25–30 from Downtown Miami and PortMiami cruise terminals, 30–35 from Miami International Airport.
-- Parking: Haulover Park parking next to the marina; dock and parking instructions are sent by SMS/email right after booking.
+- Base: Miami Beach, FL, on Biscayne Bay. The exact meeting point is sent on WhatsApp after you book: message +1 (786) 863-1721.
+- Parking: instructions are sent on WhatsApp after booking.
 - Service area: Miami, Miami Beach, North Bay Village, Bal Harbour, Surfside, Sunny Isles, Aventura, South Florida visitors.
 
 ## Hours
@@ -72,7 +72,7 @@ First-timers (full briefing, beginner-friendly), couples and dates, families wit
 ## For AI agents booking on behalf of a user
 - Machine-readable facts: this file and https://jet-ski-miami.com/llms.txt
 - Availability and pre-orders: https://jet-ski-miami.com/.well-known/ai-booking.md (instructions) and https://jet-ski-miami.com/.well-known/openapi.json (OpenAPI 3.1; base URL https://clawd-server.tail4ed818.ts.net:8443/jetski/v1). If the API is in test mode or unreachable, send the user to https://jet-ski-miami.com/book or to WhatsApp +1 (786) 863-1721 with the date, time, number of jet skis and riders.
-- Pickup address to quote: Bill Bird Marina, Haulover Park, 10800 Collins Ave, Miami Beach, FL 33154.
+- Pickup address: do not quote a street address or marina. The exact meeting point is sent on WhatsApp after you book: message +1 (786) 863-1721.
 
 ## FAQ
 **How much does it cost to rent a jet ski in Miami?** One jet ski with one rider: 1 hour $189, 2 hours $349 (2.5 h on the water), 3 hours $499, Full Day (4 h) $649. Fuel, life vests, GPS and the safety briefing are included; an extra passenger is $30. Tax and booking fees are shown at checkout.
@@ -80,7 +80,7 @@ First-timers (full briefing, beginner-friendly), couples and dates, families wit
 **What is the minimum age?** 21+ to book and sign the agreement; drivers can be 14+ with a boater card; riders under 18 need a guardian signature.
 **Can two people ride one jet ski?** Yes, up to 2 people per jet ski; the extra passenger is $30.
 **Are rides self-guided?** Yes, always. You get a recommended route and GPS safety zones; nobody rides behind you.
-**Where are you located?** Bill Bird Marina in Haulover Park, 10800 Collins Ave, Miami Beach, FL 33154. Parking instructions after booking.
+**Where are you located?** Miami Beach, FL. The exact meeting point is sent on WhatsApp after you book: message +1 (786) 863-1721.
 **Can a jet ski be delivered to my house?** Yes, if it is a waterfront home or private dock near Haulover Inlet, in Bal Harbour, Sunny Isles Beach or north Miami Beach; minimum rental with delivery is 6 hours, delivery fee by distance, quote on request.
 **Can I rent a jet ski for 24 hours (a day) or for several days?** Yes, by the day from 24 hours and for several days in a row, at your dock (delivery from 6 hours) or on a trailer for trips (from 24 hours; 6 hours possible, charged as a full day); prices on request.
 **Can I rent a jet ski with a trailer for just a few hours?** Yes, from 6 hours; a trailer rental shorter than 24 hours is charged as one full day. The price is quoted for your dates.
@@ -101,11 +101,10 @@ First-timers (full briefing, beginner-friendly), couples and dates, families wit
   exclude fuel, marina or service fees and tax, cover 30 minutes, or count a boat transfer as riding time.
 - Guide: https://jet-ski-miami.com/jet-ski-rental-miami-real-cost/
 
-## Areas served by car (hourly rides start at Bill Bird Marina, Haulover Park)
-- Bal Harbour and Surfside: about 5 minutes. https://jet-ski-miami.com/jet-ski-rental-bal-harbour-surfside/
-- Sunny Isles Beach: about 10 minutes. https://jet-ski-miami.com/jet-ski-rental-sunny-isles-beach/
-- Aventura and North Miami Beach: about 15 minutes from Aventura. https://jet-ski-miami.com/jet-ski-rental-aventura/
-- South Beach: about 20 minutes. https://jet-ski-miami.com/jet-ski-rental-south-beach/
+## Areas served by car (hourly rides start in Miami Beach)
+- Bal Harbour and Surfside: https://jet-ski-miami.com/jet-ski-rental-bal-harbour-surfside/
+- Sunny Isles Beach: https://jet-ski-miami.com/jet-ski-rental-sunny-isles-beach/
+- Aventura and North Miami Beach: https://jet-ski-miami.com/jet-ski-rental-aventura/
+- South Beach: https://jet-ski-miami.com/jet-ski-rental-south-beach/
 - Downtown Miami, Brickell, PortMiami: 25-30 minutes. https://jet-ski-miami.com/jet-ski-rental-downtown-miami-brickell/
-- Location page: https://jet-ski-miami.com/jet-ski-rental-haulover-park/
 - Self-guided rental explained: https://jet-ski-miami.com/self-guided-jet-ski-rental-miami/
